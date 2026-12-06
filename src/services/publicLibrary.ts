@@ -1,4 +1,5 @@
 import { getSupabaseClient, invokeEdgeFunction, isSupabaseConfigured } from '../lib/supabase';
+import { categoryLabel } from '../lib/format';
 import type {
   MaterialCategory,
   MaterialWithSubject,
@@ -162,7 +163,7 @@ export async function searchPublishedMaterials(
   return normalized.filter((item) => {
     const titleMatch = item.title.toLowerCase().includes(trimmed);
     const subjectMatch = item.subject?.name.toLowerCase().includes(trimmed) ?? false;
-    const categoryText = item.category === 'notes' ? 'notes' : 'exam answers';
+    const categoryText = categoryLabel(item.category).toLowerCase();
     const categoryMatch =
       categoryText.includes(trimmed) || item.category.toLowerCase().includes(trimmed);
     return titleMatch || subjectMatch || categoryMatch;

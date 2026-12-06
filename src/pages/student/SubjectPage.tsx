@@ -10,11 +10,12 @@ import {
   SupabaseConfigNotice,
 } from '../../components/StateViews';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { categoryLabel } from '../../lib/format';
 import { fetchSubjectWithMaterials } from '../../services/publicLibrary';
 import type { MaterialWithSubject, Subject } from '../../types/database';
 
 function parseRequestedTab(param: string | null): CategoryFilter | null {
-  if (param === 'notes' || param === 'answers') return param;
+  if (param === 'notes' || param === 'answers' || param === 'prev_answers') return param;
   return null;
 }
 
@@ -40,14 +41,19 @@ export function SubjectPage() {
       setSubject(result.subject);
       setMaterials(result.materials);
 
-      // Honor explicit query tab first, else default to answers only when notes are empty
+      // Honor explicit query tab first, else pick first category containing published materials
       if (requestedTab) {
         setActiveTab(requestedTab);
       } else {
         const hasNotes = result.materials.some((m) => m.category === 'notes');
         const hasAnswers = result.materials.some((m) => m.category === 'answers');
-        if (!hasNotes && hasAnswers) {
+        const hasPrevAnswers = result.materials.some((m) => m.category === 'prev_answers');
+        if (hasNotes) {
+          setActiveTab('notes');
+        } else if (hasAnswers) {
           setActiveTab('answers');
+        } else if (hasPrevAnswers) {
+          setActiveTab('prev_answers');
         } else {
           setActiveTab('notes');
         }
@@ -77,8 +83,16 @@ export function SubjectPage() {
     () => materials.filter((item) => item.category === 'answers'),
     [materials]
   );
+  const prevAnswersMaterials = useMemo(
+    () => materials.filter((item) => item.category === 'prev_answers'),
+    [materials]
+  );
 
-  const displayedMaterials = activeTab === 'notes' ? notesMaterials : answersMaterials;
+  const displayedMaterials = useMemo(() => {
+    if (activeTab === 'notes') return notesMaterials;
+    if (activeTab === 'answers') return answersMaterials;
+    return prevAnswersMaterials;
+  }, [activeTab, notesMaterials, answersMaterials, prevAnswersMaterials]);
 
   return (
     <div className="space-y-6">
@@ -134,6 +148,7 @@ export function SubjectPage() {
               onChange={setActiveTab}
               notesCount={notesMaterials.length}
               answersCount={answersMaterials.length}
+              prevAnswersCount={prevAnswersMaterials.length}
             />
             <p className="text-xs text-text-muted">
               Showing {displayedMaterials.length}{' '}
@@ -144,9 +159,7 @@ export function SubjectPage() {
           {displayedMaterials.length === 0 ? (
             <EmptyState
               title="No materials available yet."
-              description={`No published ${
-                activeTab === 'notes' ? 'Notes' : 'Exam Answers'
-              } have been added to ${subject.name} yet.`}
+              description={`No published ${categoryLabel(activeTab)} have been added to ${subject.name} yet.`}
             />
           ) : (
             <div className="space-y-3">

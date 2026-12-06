@@ -1,5 +1,5 @@
 export type AdminRole = 'OWNER' | 'ADMIN';
-export type MaterialCategory = 'notes' | 'answers';
+export type MaterialCategory = 'notes' | 'answers' | 'prev_answers';
 export type MaterialStatus = 'draft' | 'published';
 
 export interface Profile {

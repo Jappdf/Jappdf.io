@@ -8,6 +8,7 @@ import {
   Eye,
   FileCheck2,
   FileText,
+  History,
   Library,
   Search,
   Snowflake,
@@ -23,6 +24,7 @@ import {
   LoadingState,
   SupabaseConfigNotice,
 } from '../../components/StateViews';
+import { categoryIconBoxClass } from '../../lib/format';
 import { getRecentlyViewed, pruneRecentlyViewed, type StoredMaterialRef } from '../../lib/localLibrary';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import {
@@ -253,7 +255,7 @@ export function HomePage() {
 
                   <Link
                     to="/search?q=answers"
-                    className="group flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-bg-subtle/50"
+                    className="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-bg-subtle/50"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ice-text/20 bg-ice-soft text-ice-text">
@@ -264,6 +266,27 @@ export function HomePage() {
                           Exam Answers
                         </p>
                         <p className="text-xs text-text-muted">Solved papers &amp; solutions</p>
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                      aria-hidden="true"
+                    />
+                  </Link>
+
+                  <Link
+                    to="/search?q=prev_answers"
+                    className="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-bg-subtle/50"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                        <History className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-text-primary group-hover:text-accent">
+                          Previous Sem Answers
+                        </p>
+                        <p className="text-xs text-text-muted">Past semester solutions &amp; archive</p>
                       </div>
                     </div>
                     <ArrowRight
@@ -412,11 +435,9 @@ export function HomePage() {
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
-                          item.category === 'notes'
-                            ? 'border-accent/20 bg-accent-soft text-accent'
-                            : 'border-ice-text/20 bg-ice-soft text-ice-text'
-                        }`}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${categoryIconBoxClass(
+                          item.category
+                        )}`}
                       >
                         <FileText className="h-4 w-4" aria-hidden="true" />
                       </div>

@@ -1,10 +1,13 @@
-export type CategoryFilter = 'notes' | 'answers';
+import type { MaterialCategory } from '../types/database';
+
+export type CategoryFilter = MaterialCategory;
 
 interface CategoryTabsProps {
   active: CategoryFilter;
   onChange: (category: CategoryFilter) => void;
   notesCount: number;
   answersCount: number;
+  prevAnswersCount?: number;
 }
 
 export function CategoryTabs({
@@ -12,17 +15,19 @@ export function CategoryTabs({
   onChange,
   notesCount,
   answersCount,
+  prevAnswersCount = 0,
 }: CategoryTabsProps) {
   const tabs: { id: CategoryFilter; label: string; count: number }[] = [
     { id: 'notes', label: 'Notes', count: notesCount },
     { id: 'answers', label: 'Exam Answers', count: answersCount },
+    { id: 'prev_answers', label: 'Previous Sem Answers', count: prevAnswersCount },
   ];
 
   return (
     <div
       role="tablist"
       aria-label="Material categories"
-      className="inline-flex rounded-xl border border-border-neutral bg-bg-subtle p-1"
+      className="inline-flex flex-wrap gap-1 rounded-xl border border-border-neutral bg-bg-subtle p-1"
     >
       {tabs.map((tab) => {
         const selected = active === tab.id;
@@ -34,7 +39,7 @@ export function CategoryTabs({
             aria-selected={selected}
             aria-label={`${tab.label} (${tab.count})`}
             onClick={() => onChange(tab.id)}
-            className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
               selected
                 ? 'bg-bg-surface text-text-primary shadow-subtle'
                 : 'text-text-secondary hover:text-text-primary'

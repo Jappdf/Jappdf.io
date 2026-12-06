@@ -112,7 +112,10 @@ Deno.serve(async (req) => {
     if (operation === 'create_with_pdf' || operation === 'attach_and_save') {
       const title = typeof body.title === 'string' ? body.title.trim() : '';
       const subjectId = typeof body.subjectId === 'string' ? body.subjectId.trim() : '';
-      const category = body.category === 'answers' ? 'answers' : 'notes';
+      const category =
+        body.category === 'answers' || body.category === 'prev_answers'
+          ? body.category
+          : 'notes';
       const filePath = typeof body.filePath === 'string' ? body.filePath.trim() : '';
       const originalFilename =
         typeof body.originalFilename === 'string' ? body.originalFilename.trim() : 'document.pdf';

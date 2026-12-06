@@ -5,6 +5,7 @@ import { PDFPreview } from '../../components/admin/PDFPreview';
 import { PDFUploader } from '../../components/admin/PDFUploader';
 import { ErrorState, LoadingState } from '../../components/StateViews';
 import { useAuth } from '../../context/AuthContext';
+import { MATERIAL_CATEGORY_OPTIONS } from '../../lib/format';
 import {
   createMetadataDraft,
   fetchAllSubjectsAdmin,
@@ -173,8 +174,11 @@ export function UploadPage() {
                 disabled={Boolean(submittingMode)}
                 className="min-h-[42px] w-full rounded-lg border border-border-neutral bg-bg-page px-3 py-2 text-sm focus:border-accent focus:outline-none"
               >
-                <option value="notes">Notes</option>
-                <option value="answers">Exam Answers</option>
+                {MATERIAL_CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

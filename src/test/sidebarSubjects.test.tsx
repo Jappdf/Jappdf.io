@@ -82,6 +82,24 @@ const IOT_MATERIALS: MaterialWithSubject[] = [
     deleted_at: null,
     subject: { id: 'subj-1', name: 'IoT Programming', slug: 'iot-programming', is_active: true },
   },
+  {
+    id: 'mat-iot-3',
+    title: 'Spring 2024 End Sem Answers',
+    subject_id: 'subj-1',
+    category: 'prev_answers',
+    file_path: 'subjects/subj-1/prev-2024.pdf',
+    original_filename: 'prev-2024.pdf',
+    file_size: 3072,
+    mime_type: 'application/pdf',
+    status: 'published',
+    published_at: '2026-12-03T10:00:00Z',
+    uploaded_by: 'admin-1',
+    updated_by: 'admin-1',
+    created_at: '2026-12-03T10:00:00Z',
+    updated_at: '2026-12-03T10:00:00Z',
+    deleted_at: null,
+    subject: { id: 'subj-1', name: 'IoT Programming', slug: 'iot-programming', is_active: true },
+  },
 ];
 
 describe('Sidebar Single Subjects Dropdown', () => {
@@ -137,8 +155,8 @@ describe('Sidebar Single Subjects Dropdown', () => {
     expect(screen.queryByRole('link', { name: /IoT Programming/i })).not.toBeInTheDocument();
   });
 
-  it('honors ?tab=answers query param on SubjectPage', async () => {
-    render(
+  it('honors ?tab=answers and ?tab=prev_answers query params on SubjectPage', async () => {
+    const view1 = render(
       <MemoryRouter initialEntries={['/library/iot-programming?tab=answers']}>
         <Routes>
           <Route path="/library/:slug" element={<SubjectPage />} />
@@ -148,5 +166,18 @@ describe('Sidebar Single Subjects Dropdown', () => {
 
     expect(await screen.findByText('End Sem Solutions 2025')).toBeInTheDocument();
     expect(screen.queryByText('MQTT Protocol Notes')).not.toBeInTheDocument();
+    expect(screen.queryByText('Spring 2024 End Sem Answers')).not.toBeInTheDocument();
+    view1.unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/library/iot-programming?tab=prev_answers']}>
+        <Routes>
+          <Route path="/library/:slug" element={<SubjectPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Spring 2024 End Sem Answers')).toBeInTheDocument();
+    expect(screen.queryByText('End Sem Solutions 2025')).not.toBeInTheDocument();
   });
 });

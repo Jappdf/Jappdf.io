@@ -11,6 +11,7 @@ import {
   LoadingState,
 } from '../../components/StateViews';
 import { useAuth } from '../../context/AuthContext';
+import { MATERIAL_CATEGORY_OPTIONS } from '../../lib/format';
 import {
   fetchAllMaterialsAdmin,
   fetchAllSubjectsAdmin,
@@ -316,8 +317,11 @@ export function MaterialsPage() {
           className="min-h-[40px] rounded-lg border border-border-neutral bg-bg-page px-3 text-sm focus:border-accent focus:outline-none"
         >
           <option value="all">All categories</option>
-          <option value="notes">Notes</option>
-          <option value="answers">Exam Answers</option>
+          {MATERIAL_CATEGORY_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
         </select>
 
         <select
@@ -479,8 +483,11 @@ export function MaterialsPage() {
                 onChange={(e) => setEditCategory(e.target.value as MaterialCategory)}
                 className="min-h-[42px] w-full rounded-lg border border-border-neutral bg-bg-page px-3 py-2 text-sm focus:border-accent focus:outline-none"
               >
-                <option value="notes">Notes</option>
-                <option value="answers">Exam Answers</option>
+                {MATERIAL_CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
 

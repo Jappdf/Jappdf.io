@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Download, Eye, FileText, Loader2 } from 'lucide-react';
-import { categoryLabel, formatBytes, formatDate } from '../lib/format';
+import { categoryBadgeClass, categoryLabel, formatBytes, formatDate } from '../lib/format';
 import { isFavorite, toggleFavorite } from '../lib/localLibrary';
 import { downloadMaterialPdf } from '../services/publicLibrary';
 import type { MaterialWithSubject } from '../types/database';
@@ -63,11 +63,9 @@ export function MaterialRow({
 
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
               <span
-                className={`inline-flex items-center rounded-md px-2 py-0.5 font-medium ${
-                  material.category === 'notes'
-                    ? 'bg-accent-soft text-accent'
-                    : 'bg-ice-soft text-ice-text'
-                }`}
+                className={`inline-flex items-center rounded-md px-2 py-0.5 font-medium ${categoryBadgeClass(
+                  material.category
+                )}`}
               >
                 {categoryLabel(material.category)}
               </span>
