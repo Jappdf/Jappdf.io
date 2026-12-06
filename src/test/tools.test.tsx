@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { compressPdfFile } from '../lib/pdfTools';
 import { ThemeProvider } from '../context/ThemeContext';
 import { SidebarProvider } from '../context/SidebarContext';
 import { StudentLayout } from '../layouts/StudentLayout';
@@ -64,5 +67,45 @@ describe('Student Tools Section', () => {
     fireEvent.change(pdfInput, { target: { files: [fakePdf] } });
     expect(await screen.findByText(/missing %PDF- signature/i)).toBeInTheDocument();
     pdfView.unmount();
+  });
+
+  it('compresses uncompressed PDF streams losslessly while preserving selectable vector text', async () => {
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    for (let i = 1; i <= 3; i += 1) {
+      const page = pdfDoc.addPage([600, 800]);
+      page.drawText(
+        `Lecture ${i}: Eigenvalues, Singular Value Decomposition & Vector Quality Preservation. `.repeat(
+          18
+        ),
+        { x: 40, y: 740, size: 11, font, maxWidth: 520 }
+      );
+    }
+    // Uncompressed save produces large uncompressed content/xref streams
+    const rawBytes = await pdfDoc.save({ useObjectStreams: false });
+    const file = new File([rawBytes.slice()], 'lecture-notes.pdf', {
+      type: 'application/pdf',
+    });
+
+    const res = await compressPdfFile(file, 'balanced');
+    expect(res.pageCount).toBe(3);
+    expect(res.preservedVectors).toBe(true);
+    expect(res.outputSize).toBeLessThan(res.inputSize);
+
+    // Output remains valid PDF with selectable vector text intact
+    const loadingTask = pdfjsLib.getDocument({ data: res.pdfBytes.slice() });
+    const parsed = await loadingTask.promise;
+    try {
+      expect(parsed.numPages).toBe(3);
+      const page1 = await parsed.getPage(1);
+      const textContent = await page1.getTextContent();
+      const extracted = textContent.items
+        .map((item) => ('str' in item ? item.str : ''))
+        .join(' ');
+      expect(extracted).toContain('Eigenvalues');
+    } finally {
+      await parsed.cleanup();
+      await loadingTask.destroy();
+    }
   });
 });

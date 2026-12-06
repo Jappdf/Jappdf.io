@@ -20,9 +20,9 @@ import {
 } from '../../lib/pdfTools';
 
 const PRESET_CARDS: { id: CompressionPreset; label: string; desc: string }[] = [
-  { id: 'light', label: 'Light', desc: 'Sharper text & diagrams, modest size reduction' },
-  { id: 'balanced', label: 'Balanced', desc: 'Recommended for scanned lecture notes' },
-  { id: 'maximum', label: 'Maximum', desc: 'Smallest file size for quick mobile sharing' },
+  { id: 'light', label: 'High Quality', desc: 'Keeps vector text sharp & print-grade image clarity' },
+  { id: 'balanced', label: 'Balanced', desc: 'Recommended · Sharp text & clear diagrams with smaller size' },
+  { id: 'maximum', label: 'Compact', desc: 'Maximum safe reduction while keeping notes readable' },
 ];
 
 export function PdfCompressorPage() {
@@ -109,7 +109,7 @@ export function PdfCompressorPage() {
             PDF Size Compressor
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Reduce heavy scanned PDFs directly on your device before sharing or uploading.
+            Shrink heavy PDFs locally on your device while keeping vector text, links, and diagrams sharp.
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export function PdfCompressorPage() {
             Click to select a PDF or drag &amp; drop here
           </p>
           <p className="mt-1 text-xs text-text-muted">
-            Works best on scanned notes &amp; image-heavy PDFs · Up to 50 MB
+            Preserves sharp vector text · Best savings on image-heavy &amp; scanned PDFs · Up to 50 MB
           </p>
         </div>
       ) : (
@@ -217,7 +217,7 @@ export function PdfCompressorPage() {
                 />
               </div>
               <p className="text-right text-xs text-text-muted">
-                Compressing page {progress.current} of {progress.total}...
+                Optimizing PDF ({progress.current} of {progress.total})...
               </p>
             </div>
           )}
@@ -260,12 +260,20 @@ export function PdfCompressorPage() {
               <p className="text-sm font-semibold text-text-primary">
                 {isSmaller
                   ? `Reduced by ${savedPercent}% (${result.pageCount} pages)`
-                  : 'This PDF is already compact'}
+                  : 'This PDF is already optimized'}
               </p>
               <p className="mt-0.5 text-xs text-text-secondary">
                 {isSmaller
-                  ? `${formatBytes(result.inputSize)} → ${formatBytes(result.outputSize)}`
-                  : `Original (${formatBytes(result.inputSize)}) is smaller than re-rendered output (${formatBytes(result.outputSize)}), likely because it is pure vector text.`}
+                  ? `${formatBytes(result.inputSize)} → ${formatBytes(result.outputSize)}${
+                      result.preservedVectors
+                        ? (result.recompressedImages ?? 0) > 0
+                          ? ` · Vector text kept sharp · ${result.recompressedImages} ${
+                              result.recompressedImages === 1 ? 'image' : 'images'
+                            } optimized`
+                          : ' · Lossless stream optimization (full quality preserved)'
+                        : ' · High-DPI scanned page optimization'
+                    }`
+                  : `Original (${formatBytes(result.inputSize)}) is already compact — kept untouched so crisp text and image quality are never degraded.`}
               </p>
             </div>
           </div>
