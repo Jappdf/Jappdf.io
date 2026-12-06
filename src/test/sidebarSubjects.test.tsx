@@ -191,7 +191,7 @@ describe('Sidebar Single Subjects Dropdown', () => {
     expect(screen.getByRole('tab', { name: /Previous Sem Answers/i })).toBeInTheDocument();
   });
 
-  it('expands Browse Library dropdown in sidebar and splits Ongoing vs Previous Semester Answers on LibraryPage', async () => {
+  it('renders Browse Library as a direct link in sidebar and splits Ongoing vs Previous Semester Answers on LibraryPage', async () => {
     const view = render(
       <MemoryRouter initialEntries={['/']}>
         <ThemeProvider>
@@ -207,15 +207,9 @@ describe('Sidebar Single Subjects Dropdown', () => {
       </MemoryRouter>
     );
 
-    const browseButtons = await screen.findAllByRole('button', { name: /Browse Library/i });
-    expect(browseButtons[0]).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.click(browseButtons[0]);
-    expect(browseButtons[0]).toHaveAttribute('aria-expanded', 'true');
-    const ongoingLinks = screen.getAllByRole('link', { name: 'Ongoing Semester' });
-    const prevLinks = screen.getAllByRole('link', { name: 'Previous Semester Answers' });
-    expect(ongoingLinks[0]).toHaveAttribute('href', '/library');
-    expect(prevLinks[0]).toHaveAttribute('href', '/library?tab=previous');
+    const browseLinks = await screen.findAllByRole('link', { name: 'Browse Library' });
+    expect(browseLinks[0]).toHaveAttribute('href', '/library');
+    expect(screen.queryByRole('button', { name: /Browse Library/i })).not.toBeInTheDocument();
     view.unmount();
 
     // Ongoing tab shows ongoing subjects only

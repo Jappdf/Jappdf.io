@@ -2,8 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
-import { SidebarNavGroup, type SidebarNavItem } from './SidebarNavGroup';
 import { useSidebar } from '../context/SidebarContext';
+import type { SidebarNavItem } from './CollapsibleSidebar';
 
 interface MobileNavigationDrawerProps {
   items: SidebarNavItem[];
@@ -69,17 +69,6 @@ export function MobileNavigationDrawer({
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {items.map((item) => {
-            if (item.children && item.children.length > 0) {
-              return (
-                <SidebarNavGroup
-                  key={item.to}
-                  item={item}
-                  size="mobile"
-                  onNavigate={closeMobile}
-                />
-              );
-            }
-
             const Icon = item.icon;
             return (
               <NavLink
