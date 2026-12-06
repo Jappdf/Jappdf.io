@@ -17,6 +17,7 @@ import { Header } from '../components/Header';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { QuickSearchModal } from '../components/QuickSearchModal';
 import { SnowfallOverlay } from '../components/SnowfallOverlay';
+import { TOOLS_CATALOG } from '../data/toolsCatalog';
 import { useSidebar } from '../context/SidebarContext';
 import { getSubjectTintClass } from '../lib/subjectTint';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -83,98 +84,188 @@ export function StudentLayout() {
   }, []);
 
   const renderSidebarSubjects = (collapsed: boolean) => {
-    if (subjects.length === 0) return null;
-
     if (collapsed) {
       return (
-        <div className="space-y-1 border-t border-border-neutral pt-3">
-          {subjects.slice(0, 6).map((subj) => (
-            <NavLink
-              key={subj.id}
-              to={`/library/${subj.slug}`}
-              className={({ isActive }) =>
-                `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
-                  isActive ? 'bg-accent-soft' : 'hover:bg-bg-subtle'
-                }`
-              }
-            >
-              <span
-                className={`flex h-6 w-6 items-center justify-center rounded-md border text-[11px] font-semibold ${getSubjectTintClass(
-                  subj.slug
-                )}`}
-              >
-                {subj.name.slice(0, 1).toUpperCase()}
-              </span>
-              <span
-                role="tooltip"
-                className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
-              >
-                {subj.name} ({subj.published_count})
-              </span>
-            </NavLink>
-          ))}
+        <div className="space-y-3 border-t border-border-neutral pt-3">
+          <div className="space-y-1">
+            {TOOLS_CATALOG.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <NavLink
+                  key={tool.id}
+                  to={tool.to}
+                  className={({ isActive }) =>
+                    `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
+                      isActive ? 'bg-nav-active-bg' : 'hover:bg-bg-hover'
+                    }`
+                  }
+                >
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-md border ${tool.tintClass}`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
+                  >
+                    {tool.shortTitle}
+                  </span>
+                </NavLink>
+              );
+            })}
+          </div>
+
+          {subjects.length > 0 && (
+            <div className="space-y-1 border-t border-border-neutral pt-3">
+              {subjects.slice(0, 6).map((subj) => (
+                <NavLink
+                  key={subj.id}
+                  to={`/library/${subj.slug}`}
+                  className={({ isActive }) =>
+                    `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
+                      isActive ? 'bg-nav-active-bg' : 'hover:bg-bg-hover'
+                    }`
+                  }
+                >
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-md border text-[11px] font-semibold ${getSubjectTintClass(
+                      subj.slug
+                    )}`}
+                  >
+                    {subj.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
+                  >
+                    {subj.name} ({subj.published_count})
+                  </span>
+                </NavLink>
+              ))}
+            </div>
+          )}
         </div>
       );
     }
 
     return (
-      <div className="space-y-1.5 border-t border-border-neutral pt-3">
-        <div className="flex items-center justify-between px-3">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-            Subjects
-          </span>
-          <Link to="/library" className="text-[11px] font-medium text-accent hover:underline">
-            All
-          </Link>
-        </div>
-        <div className="space-y-0.5">
-          {subjects.slice(0, 8).map((subj) => (
-            <NavLink
-              key={subj.id}
-              to={`/library/${subj.slug}`}
+      <div className="space-y-4">
+        <div className="space-y-1.5 border-t border-border-neutral pt-3">
+          <div className="flex items-center justify-between px-3">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+              Tools
+            </span>
+            <Link
+              to="/tools"
               onClick={closeMobile}
-              className={({ isActive }) =>
-                `group flex min-h-[38px] items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-nav-active-bg text-nav-active-text shadow-subtle'
-                    : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
-                }`
-              }
+              className="text-[11px] font-medium text-accent hover:underline"
             >
-              {({ isActive }) => (
-                <>
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-semibold ${getSubjectTintClass(
-                        subj.slug
-                      )}`}
-                    >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                    <span className="truncate">{subj.name}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1.5">
-                    <span
-                      className={`font-mono text-xs ${
-                        isActive ? 'text-nav-active-text/80' : 'text-text-muted'
-                      }`}
-                    >
-                      {subj.published_count}
-                    </span>
-                    <ChevronRight
-                      className={`h-3.5 w-3.5 ${
-                        isActive
-                          ? 'text-nav-active-text'
-                          : 'text-text-muted group-hover:text-text-primary'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </span>
-                </>
-              )}
-            </NavLink>
-          ))}
+              All
+            </Link>
+          </div>
+          <div className="space-y-0.5">
+            {TOOLS_CATALOG.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <NavLink
+                  key={tool.id}
+                  to={tool.to}
+                  onClick={closeMobile}
+                  className={({ isActive }) =>
+                    `group flex min-h-[38px] items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                      isActive
+                        ? 'bg-nav-active-bg text-nav-active-text shadow-subtle'
+                        : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${tool.tintClass}`}
+                        >
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                        <span className="truncate">{tool.shortTitle}</span>
+                      </span>
+                      <ChevronRight
+                        className={`h-3.5 w-3.5 shrink-0 ${
+                          isActive
+                            ? 'text-nav-active-text'
+                            : 'text-text-muted group-hover:text-text-primary'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </div>
         </div>
+
+        {subjects.length > 0 && (
+          <div className="space-y-1.5 border-t border-border-neutral pt-3">
+            <div className="flex items-center justify-between px-3">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                Subjects
+              </span>
+              <Link to="/library" className="text-[11px] font-medium text-accent hover:underline">
+                All
+              </Link>
+            </div>
+            <div className="space-y-0.5">
+              {subjects.slice(0, 8).map((subj) => (
+                <NavLink
+                  key={subj.id}
+                  to={`/library/${subj.slug}`}
+                  onClick={closeMobile}
+                  className={({ isActive }) =>
+                    `group flex min-h-[38px] items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                      isActive
+                        ? 'bg-nav-active-bg text-nav-active-text shadow-subtle'
+                        : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-semibold ${getSubjectTintClass(
+                            subj.slug
+                          )}`}
+                        >
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                        <span className="truncate">{subj.name}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span
+                          className={`font-mono text-xs ${
+                            isActive ? 'text-nav-active-text/80' : 'text-text-muted'
+                          }`}
+                        >
+                          {subj.published_count}
+                        </span>
+                        <ChevronRight
+                          className={`h-3.5 w-3.5 ${
+                            isActive
+                              ? 'text-nav-active-text'
+                              : 'text-text-muted group-hover:text-text-primary'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   };

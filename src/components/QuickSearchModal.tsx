@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, FileText, Loader2, Search, X } from 'lucide-react';
 import { FrostCorners } from './FrostCorners';
+import { TOOLS_CATALOG } from '../data/toolsCatalog';
 import { categoryLabel } from '../lib/format';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { searchPublishedMaterials } from '../services/publicLibrary';
@@ -68,6 +69,13 @@ export function QuickSearchModal({ open, onClose, subjects }: QuickSearchModalPr
   if (!open) return null;
 
   const trimmed = query.trim().toLowerCase();
+  const matchingTools = trimmed
+    ? TOOLS_CATALOG.filter(
+        (t) =>
+          t.title.toLowerCase().includes(trimmed) ||
+          t.description.toLowerCase().includes(trimmed)
+      )
+    : TOOLS_CATALOG;
   const matchingSubjects = trimmed
     ? subjects.filter(
         (s) =>
@@ -116,6 +124,37 @@ export function QuickSearchModal({ open, onClose, subjects }: QuickSearchModalPr
         </form>
 
         <div className="max-h-[60vh] overflow-y-auto p-3 space-y-4">
+          {matchingTools.length > 0 && (
+            <div>
+              <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                Tools
+              </p>
+              <div className="space-y-1">
+                {matchingTools.map((tool) => {
+                  const Icon = tool.icon;
+                  return (
+                    <Link
+                      key={tool.id}
+                      to={tool.to}
+                      onClick={onClose}
+                      className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm text-text-primary hover:bg-bg-subtle"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${tool.tintClass}`}
+                        >
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                        <span className="truncate font-medium">{tool.title}</span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {matchingSubjects.length > 0 && (
             <div>
               <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">

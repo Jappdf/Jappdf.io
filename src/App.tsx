@@ -17,6 +17,15 @@ import { SearchPage } from './pages/student/SearchPage';
 const ReaderPage = lazy(() =>
   import('./pages/student/ReaderPage').then((m) => ({ default: m.ReaderPage }))
 );
+const ToolsPage = lazy(() =>
+  import('./pages/tools/ToolsPage').then((m) => ({ default: m.ToolsPage }))
+);
+const ImageToPdfPage = lazy(() =>
+  import('./pages/tools/ImageToPdfPage').then((m) => ({ default: m.ImageToPdfPage }))
+);
+const PdfCompressorPage = lazy(() =>
+  import('./pages/tools/PdfCompressorPage').then((m) => ({ default: m.PdfCompressorPage }))
+);
 const AdminLoginPage = lazy(() =>
   import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
 );
@@ -94,6 +103,9 @@ export function App() {
                   <Route path="/recent" element={<RecentlyAddedPage />} />
                   <Route path="/favorites" element={<FavoritesPage />} />
                   <Route path="/search" element={<SearchPage />} />
+                  <Route path="/tools" element={<ToolsPage />} />
+                  <Route path="/tools/image-to-pdf" element={<ImageToPdfPage />} />
+                  <Route path="/tools/pdf-compressor" element={<PdfCompressorPage />} />
                 </Route>
 
                 {/* Built-in PDF Reader */}
