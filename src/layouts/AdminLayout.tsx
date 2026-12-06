@@ -113,7 +113,7 @@ export function AdminLayout() {
       <CollapsibleSidebar
         items={navItems}
         brandTo="/admin"
-        portalLabel="Admin Portal"
+        portalLabel="Admin"
         footer={(collapsed) => (
           <div className="space-y-2.5">
             <AdminProfileMenu collapsed={collapsed} />
@@ -143,7 +143,7 @@ export function AdminLayout() {
       <MobileNavigationDrawer
         items={navItems}
         brandTo="/admin"
-        portalLabel="Admin Portal"
+        portalLabel="Admin"
         footer={
           <div className="space-y-3">
             <AdminProfileMenu />
@@ -161,9 +161,9 @@ export function AdminLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
-          title="jappdf Administration"
+          title="Jappdf Administration"
           brandTo="/admin"
-          portalLabel="Admin Portal"
+          portalLabel="Admin"
           rightSlot={
             <Link
               to="/admin/upload"

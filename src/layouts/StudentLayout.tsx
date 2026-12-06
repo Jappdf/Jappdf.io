@@ -166,7 +166,6 @@ export function StudentLayout() {
       <CollapsibleSidebar
         items={navItems}
         brandTo="/"
-        portalLabel="Winter Library"
         topSlot={(collapsed) =>
           collapsed ? (
             <button
@@ -223,7 +222,6 @@ export function StudentLayout() {
       <MobileNavigationDrawer
         items={navItems}
         brandTo="/"
-        portalLabel="Winter Library"
         topSlot={
           <button
             type="button"
@@ -258,7 +256,6 @@ export function StudentLayout() {
         <Header
           title="Notes and exam answers, shared so we can prepare together."
           brandTo="/"
-          portalLabel="Winter Library"
           rightSlot={
             <div className="flex items-center gap-2">
               <button

@@ -10,25 +10,25 @@ export function BrandMark({ to = '/', collapsed = false, subtitle }: BrandMarkPr
   return (
     <Link
       to={to}
-      className="group inline-flex items-center gap-3 rounded-lg focus-visible:outline-none"
-      aria-label="jappdf home"
+      className="group inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none"
+      aria-label="Jappdf home"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border-neutral bg-accent shadow-subtle transition-transform group-hover:scale-[1.03]">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border-neutral bg-accent shadow-subtle transition-transform group-hover:scale-[1.03]">
         <img
           src={`${import.meta.env.BASE_URL}app-icon.png`}
           alt=""
-          width={36}
-          height={36}
+          width={32}
+          height={32}
           className="h-full w-full object-cover"
         />
       </span>
       {!collapsed && (
-        <span className="flex min-w-0 flex-col">
-          <span className="font-serif-heading text-xl font-semibold leading-none tracking-tight text-text-primary">
-            jappdf
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="font-sans text-[19px] font-extrabold leading-none tracking-[-0.025em] text-text-primary">
+            Jappdf
           </span>
           {subtitle && (
-            <span className="mt-1 truncate text-[11px] font-medium uppercase tracking-wider text-text-muted">
+            <span className="rounded border border-border-neutral bg-bg-subtle px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
               {subtitle}
             </span>
           )}
