@@ -125,27 +125,26 @@ export function HomePage() {
 
   return (
     <div className="space-y-11">
-      {/* Balanced 2-Column Editorial Winter Hero */}
-      <section className="frost-surface relative overflow-hidden rounded-2xl border border-border-neutral bg-bg-surface p-6 shadow-subtle sm:p-8 lg:p-10">
-        <FrostCorners />
-        <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
-          {/* Left Hero Column */}
+      {/* Unboxed Airy 2-Column Editorial Hero */}
+      <section className="pt-2 pb-2 lg:pt-4">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+          {/* Left Hero Column — directly on canvas, zero nested outer box */}
           <div className="space-y-5 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-neutral bg-ice-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ice-text">
-                <Snowflake className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-neutral bg-bg-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary shadow-subtle">
+                <Snowflake className="h-3 w-3 text-accent" aria-hidden="true" />
                 <span>YOUR STUDY MATERIALS, ALL IN ONE PLACE</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-neutral bg-bg-subtle px-2.5 py-1 text-[11px] font-medium text-text-secondary">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-neutral bg-bg-surface px-2.5 py-1 text-[11px] font-medium text-text-secondary shadow-subtle">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                 <span>No account needed</span>
               </span>
             </div>
 
-            <div className="space-y-3">
-              <h1 className="font-serif-heading text-3xl font-semibold leading-[1.12] tracking-tight text-text-primary sm:text-4xl lg:text-[2.75rem]">
+            <div className="space-y-3.5">
+              <h1 className="font-serif-heading text-4xl font-semibold leading-[1.08] tracking-tight text-text-primary sm:text-5xl">
                 Everything you need to prepare,{' '}
-                <span className="inline-block rounded-lg bg-accent-soft px-2.5 py-0.5 text-accent">
+                <span className="inline-block rounded-lg bg-highlight-bg px-3 py-0.5 text-highlight-text">
                   all in one place.
                 </span>
               </h1>
@@ -185,7 +184,7 @@ export function HomePage() {
                     .getElementById('browse-subjects')
                     ?.scrollIntoView?.({ behavior: 'smooth' });
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border-neutral bg-bg-page px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:border-border-strong hover:bg-bg-subtle"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border-neutral bg-bg-surface px-5 py-2.5 text-sm font-medium text-text-primary shadow-subtle transition-colors hover:border-border-strong hover:bg-bg-subtle"
               >
                 <span>Explore Subjects</span>
                 <ArrowRight className="h-4 w-4 text-text-muted" aria-hidden="true" />
@@ -193,94 +192,97 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Right Compact Overview Bento Panel (no truncated subject names) */}
+          {/* Right Elevated Overview Card with subtle frost corner filigree */}
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-xl border border-border-neutral bg-bg-page">
-              <div className="flex items-center justify-between border-b border-border-neutral bg-bg-subtle/60 px-4 py-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                  Library Overview
-                </span>
-                <span className="font-mono text-[11px] text-text-muted">Public Access</span>
-              </div>
+            <div className="frost-surface relative overflow-hidden rounded-2xl border border-border-neutral bg-bg-surface shadow-subtle">
+              <FrostCorners />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between border-b border-border-neutral bg-bg-subtle/50 px-5 py-3.5">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                    Library Overview
+                  </span>
+                  <span className="font-mono text-[11px] text-text-muted">Public Access</span>
+                </div>
 
-              {/* Live DB Counts */}
-              <div className="grid grid-cols-2 divide-x divide-border-neutral border-b border-border-neutral">
-                <Link
-                  to="/library"
-                  className="group p-4 transition-colors hover:bg-bg-subtle/60"
-                >
-                  <p className="text-xs font-medium text-text-muted">Active Subjects</p>
-                  <p className="mt-1 font-serif-heading text-3xl font-semibold text-text-primary group-hover:text-accent">
-                    {loading ? '—' : subjects.length}
-                  </p>
-                </Link>
+                {/* Live DB Counts */}
+                <div className="grid grid-cols-2 divide-x divide-border-neutral border-b border-border-neutral">
+                  <Link
+                    to="/library"
+                    className="group p-5 transition-colors hover:bg-bg-subtle/50"
+                  >
+                    <p className="text-xs font-medium text-text-muted">Active Subjects</p>
+                    <p className="mt-1 font-serif-heading text-3xl font-semibold text-text-primary group-hover:text-accent">
+                      {loading ? '—' : subjects.length}
+                    </p>
+                  </Link>
 
-                <Link
-                  to="/recent"
-                  className="group p-4 transition-colors hover:bg-bg-subtle/60"
-                >
-                  <p className="text-xs font-medium text-text-muted">Published PDFs</p>
-                  <p className="mt-1 font-serif-heading text-3xl font-semibold text-text-primary group-hover:text-accent">
-                    {loading ? '—' : totalPublishedCount}
-                  </p>
-                </Link>
-              </div>
+                  <Link
+                    to="/recent"
+                    className="group p-5 transition-colors hover:bg-bg-subtle/50"
+                  >
+                    <p className="text-xs font-medium text-text-muted">Published PDFs</p>
+                    <p className="mt-1 font-serif-heading text-3xl font-semibold text-text-primary group-hover:text-accent">
+                      {loading ? '—' : totalPublishedCount}
+                    </p>
+                  </Link>
+                </div>
 
-              {/* Study Formats */}
-              <div className="divide-y divide-border-neutral">
-                <Link
-                  to="/search?q=notes"
-                  className="group flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-bg-subtle/60"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">
-                      <FileText className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-text-primary group-hover:text-accent">
-                        Lecture Notes
-                      </p>
-                      <p className="text-xs text-text-muted">Study guides &amp; topic notes</p>
+                {/* Study Formats */}
+                <div className="divide-y divide-border-neutral">
+                  <Link
+                    to="/search?q=notes"
+                    className="group flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-bg-subtle/50"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-text-primary group-hover:text-accent">
+                          Lecture Notes
+                        </p>
+                        <p className="text-xs text-text-muted">Study guides &amp; topic notes</p>
+                      </div>
                     </div>
-                  </div>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
-                    aria-hidden="true"
-                  />
-                </Link>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                      aria-hidden="true"
+                    />
+                  </Link>
+
+                  <Link
+                    to="/search?q=answers"
+                    className="group flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-bg-subtle/50"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ice-text/20 bg-ice-soft text-ice-text">
+                        <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-text-primary group-hover:text-accent">
+                          Exam Answers
+                        </p>
+                        <p className="text-xs text-text-muted">Solved papers &amp; solutions</p>
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
 
                 <Link
-                  to="/search?q=answers"
-                  className="group flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-bg-subtle/60"
+                  to="/favorites"
+                  className="flex items-center justify-between border-t border-border-neutral bg-bg-subtle/40 px-5 py-3 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-subtle hover:text-accent"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ice-text/20 bg-ice-soft text-ice-text">
-                      <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-text-primary group-hover:text-accent">
-                        Exam Answers
-                      </p>
-                      <p className="text-xs text-text-muted">Solved papers &amp; solutions</p>
-                    </div>
-                  </div>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
-                    aria-hidden="true"
-                  />
+                  <span className="flex items-center gap-2">
+                    <Bookmark className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span>Open saved favorites</span>
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
-
-              <Link
-                to="/favorites"
-                className="flex items-center justify-between border-t border-border-neutral bg-bg-surface/80 px-4 py-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-subtle hover:text-accent"
-              >
-                <span className="flex items-center gap-2">
-                  <Bookmark className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span>Open saved favorites</span>
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
             </div>
           </div>
         </div>

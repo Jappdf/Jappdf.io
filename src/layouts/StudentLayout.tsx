@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   Bookmark,
   BookOpen,
+  ChevronRight,
   Clock,
   Home,
   Library,
@@ -133,26 +134,44 @@ export function StudentLayout() {
               to={`/library/${subj.slug}`}
               onClick={closeMobile}
               className={({ isActive }) =>
-                `flex min-h-[36px] items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                `group flex min-h-[38px] items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-accent-soft text-accent'
-                    : 'text-text-secondary hover:bg-bg-subtle hover:text-text-primary'
+                    ? 'bg-nav-active-bg text-nav-active-text shadow-subtle'
+                    : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
                 }`
               }
             >
-              <span className="flex min-w-0 items-center gap-2">
-                <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[10px] font-semibold ${getSubjectTintClass(
-                    subj.slug
-                  )}`}
-                >
-                  <BookOpen className="h-3 w-3" aria-hidden="true" />
-                </span>
-                <span className="truncate">{subj.name}</span>
-              </span>
-              <span className="shrink-0 font-mono text-[11px] text-text-muted">
-                {subj.published_count}
-              </span>
+              {({ isActive }) => (
+                <>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-semibold ${getSubjectTintClass(
+                        subj.slug
+                      )}`}
+                    >
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="truncate">{subj.name}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      className={`font-mono text-xs ${
+                        isActive ? 'text-nav-active-text/80' : 'text-text-muted'
+                      }`}
+                    >
+                      {subj.published_count}
+                    </span>
+                    <ChevronRight
+                      className={`h-3.5 w-3.5 ${
+                        isActive
+                          ? 'text-nav-active-text'
+                          : 'text-text-muted group-hover:text-text-primary'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </>
+              )}
             </NavLink>
           ))}
         </div>
@@ -181,13 +200,13 @@ export function StudentLayout() {
             <button
               type="button"
               onClick={() => setQuickSearchOpen(true)}
-              className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg border border-border-neutral bg-bg-page px-3 py-1.5 text-xs text-text-muted transition-colors hover:border-border-strong hover:text-text-primary"
+              className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg border border-border-neutral bg-bg-surface px-3 py-1.5 text-xs font-medium text-text-muted shadow-subtle transition-colors hover:border-border-strong hover:text-text-primary"
             >
               <span className="flex items-center gap-2">
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Search library</span>
               </span>
-              <kbd className="rounded border border-border-neutral bg-bg-surface px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
+              <kbd className="rounded border border-border-neutral bg-bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
                 Ctrl K
               </kbd>
             </button>

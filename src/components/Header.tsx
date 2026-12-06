@@ -15,7 +15,7 @@ export function Header({ title, brandTo = '/', portalLabel, rightSlot }: HeaderP
   const { openMobile, isMobileOpen } = useSidebar();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border-neutral bg-bg-surface/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border-neutral bg-bg-page/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"

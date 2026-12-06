@@ -34,7 +34,7 @@ export function CollapsibleSidebar({
   return (
     <aside
       aria-label={portalLabel ? `${portalLabel} navigation` : 'Primary navigation'}
-      className={`hidden lg:flex lg:flex-col lg:shrink-0 border-r border-border-neutral bg-bg-surface transition-[width] duration-200 ease-in-out ${
+      className={`hidden lg:flex lg:flex-col lg:shrink-0 border-r border-border-neutral bg-bg-sidebar transition-[width] duration-200 ease-in-out ${
         isCollapsed ? 'lg:w-[76px]' : 'lg:w-[260px]'
       }`}
     >
@@ -93,8 +93,8 @@ export function CollapsibleSidebar({
                     isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
                   } ${
                     isActive
-                      ? 'bg-accent-soft text-accent shadow-subtle'
-                      : 'text-text-secondary hover:bg-bg-subtle hover:text-text-primary'
+                      ? 'bg-nav-active-bg text-nav-active-text shadow-subtle'
+                      : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
                   }`
                 }
               >
@@ -102,7 +102,9 @@ export function CollapsibleSidebar({
                   <>
                     <Icon
                       className={`h-[18px] w-[18px] shrink-0 ${
-                        isActive ? 'text-accent' : 'text-text-muted group-hover:text-text-primary'
+                        isActive
+                          ? 'text-nav-active-text'
+                          : 'text-text-muted group-hover:text-text-primary'
                       }`}
                       aria-hidden="true"
                     />

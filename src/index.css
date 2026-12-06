@@ -5,6 +5,7 @@
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --color-bg-page: var(--bg-page);
+  --color-bg-sidebar: var(--bg-sidebar);
   --color-bg-surface: var(--bg-surface);
   --color-bg-subtle: var(--bg-subtle);
   --color-bg-hover: var(--bg-hover);
@@ -21,6 +22,12 @@
   --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
 
+  --color-nav-active-bg: var(--nav-active-bg);
+  --color-nav-active-text: var(--nav-active-text);
+
+  --color-highlight-bg: var(--highlight-bg);
+  --color-highlight-text: var(--highlight-text);
+
   --color-ice-soft: var(--ice-soft);
   --color-ice-text: var(--ice-text);
 
@@ -32,74 +39,92 @@
 
 :root {
   color-scheme: light;
-  /* Winter Frost & Parchment */
-  --bg-page: #f5f7f9;
+  /* 3-Layer Winter Parchment & Frost Hierarchy */
+  --bg-sidebar: #f0eee8;
+  --bg-page: #f7f6f2;
   --bg-surface: #ffffff;
-  --bg-subtle: #ebf0f4;
-  --bg-hover: #e1e8ee;
+  --bg-subtle: #ece9e1;
+  --bg-hover: #e3dfd5;
 
-  --text-primary: #182026;
-  --text-secondary: #46535d;
-  --text-muted: #687682;
+  --text-primary: #1a1b19;
+  --text-secondary: #4c4f4c;
+  --text-muted: #707470;
 
-  --border-neutral: #dce3ea;
-  --border-strong: #c4ced8;
+  --border-neutral: #e2dfd7;
+  --border-strong: #cbc6ba;
 
   /* Alpine Pine Accent */
   --accent: #215743;
   --accent-hover: #184333;
-  --accent-soft: #e6f1ec;
+  --accent-soft: #e3efe9;
   --accent-text: #ffffff;
 
+  /* High-Contrast Active Sidebar Pill */
+  --nav-active-bg: #1e201d;
+  --nav-active-text: #f7f6f2;
+
+  /* Headline Marker Pill */
+  --highlight-bg: #c9e6d6;
+  --highlight-text: #15392c;
+
   /* Glacier Ice Secondary Accent */
-  --ice-soft: #e8f0f7;
-  --ice-text: #2c5574;
+  --ice-soft: #e6eff7;
+  --ice-text: #2a5373;
   --frost-ink: rgba(74, 118, 154, 0.22);
-  --frost-mist: rgba(168, 200, 226, 0.18);
+  --frost-mist: rgba(168, 200, 226, 0.16);
 
   --danger: #9e2a2b;
   --danger-soft: #fbeeed;
   --warning: #8f5b14;
   --warning-soft: #fbf4e4;
 
-  --shadow-subtle: 0 1px 2px 0 rgba(24, 32, 38, 0.04), 0 1px 3px 0 rgba(24, 32, 38, 0.03);
-  --shadow-elevated: 0 12px 28px -6px rgba(24, 32, 38, 0.09), 0 4px 12px -4px rgba(24, 32, 38, 0.05);
+  --shadow-subtle: 0 1px 2px 0 rgba(20, 22, 20, 0.04), 0 1px 3px 0 rgba(20, 22, 20, 0.03);
+  --shadow-elevated: 0 14px 30px -8px rgba(20, 22, 20, 0.1), 0 4px 12px -4px rgba(20, 22, 20, 0.05);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Winter Solstice Slate */
-  --bg-page: #101417;
-  --bg-surface: #171c20;
-  --bg-subtle: #1f262c;
-  --bg-hover: #283138;
+  /* 3-Layer Obsidian Winter Hierarchy */
+  --bg-sidebar: #0d0e0d;
+  --bg-page: #131413;
+  --bg-surface: #1b1c1a;
+  --bg-subtle: #232522;
+  --bg-hover: #2c2f2b;
 
-  --text-primary: #eef2f5;
-  --text-secondary: #b1bcc4;
-  --text-muted: #7f8c96;
+  --text-primary: #edeae2;
+  --text-secondary: #b4b1a9;
+  --text-muted: #828079;
 
-  --border-neutral: #273038;
-  --border-strong: #394550;
+  --border-neutral: #292a27;
+  --border-strong: #3b3d38;
 
   /* Frost-Lit Pine Accent */
-  --accent: #4c9a79;
-  --accent-hover: #5cad8b;
-  --accent-soft: #172c24;
-  --accent-text: #ffffff;
+  --accent: #68b892;
+  --accent-hover: #7cc9a5;
+  --accent-soft: #1a2d24;
+  --accent-text: #101512;
+
+  /* High-Contrast Active Sidebar Pill */
+  --nav-active-bg: #edeae2;
+  --nav-active-text: #141514;
+
+  /* Headline Marker Pill */
+  --highlight-bg: #79c4a0;
+  --highlight-text: #101914;
 
   /* Glacier Ice Secondary Accent */
-  --ice-soft: #1a2733;
-  --ice-text: #83b4d8;
-  --frost-ink: rgba(214, 232, 246, 0.24);
-  --frost-mist: rgba(176, 208, 234, 0.08);
+  --ice-soft: #1a2631;
+  --ice-text: #8bb8dc;
+  --frost-ink: rgba(226, 236, 245, 0.2);
+  --frost-mist: rgba(180, 210, 234, 0.07);
 
   --danger: #e06c6d;
   --danger-soft: #311d1d;
   --warning: #dfa34c;
   --warning-soft: #2e2517;
 
-  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-elevated: 0 16px 34px -6px rgba(0, 0, 0, 0.5);
+  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.32);
+  --shadow-elevated: 0 16px 36px -6px rgba(0, 0, 0, 0.55);
 }
 
 @layer base {
@@ -155,8 +180,8 @@
 /* Whisper-light frosted corner mist matching winter frost filigree */
 .frost-surface {
   background-image:
-    radial-gradient(240px 140px at 100% 0%, var(--frost-mist), transparent 72%),
-    radial-gradient(220px 130px at 0% 100%, var(--frost-mist), transparent 72%);
+    radial-gradient(220px 130px at 100% 0%, var(--frost-mist), transparent 72%),
+    radial-gradient(200px 120px at 0% 100%, var(--frost-mist), transparent 72%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -49,7 +49,7 @@ export function MobileNavigationDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={portalLabel ? `${portalLabel} mobile navigation` : 'Mobile navigation'}
-        className={`fixed inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-border-neutral bg-bg-surface shadow-elevated transition-transform duration-200 ease-out ${
+        className={`fixed inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-border-neutral bg-bg-sidebar shadow-elevated transition-transform duration-200 ease-out ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -79,8 +79,8 @@ export function MobileNavigationDrawer({
                 className={({ isActive }) =>
                   `flex min-h-[46px] items-center gap-3 rounded-lg px-3.5 text-base font-medium transition-colors ${
                     isActive
-                      ? 'bg-accent-soft text-accent'
-                      : 'text-text-secondary hover:bg-bg-subtle hover:text-text-primary'
+                      ? 'bg-nav-active-bg text-nav-active-text shadow-subtle'
+                      : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
                   }`
                 }
               >
