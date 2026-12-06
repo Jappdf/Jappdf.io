@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { CategoryTabs, type CategoryFilter } from '../../components/CategoryTabs';
 import { MaterialRow } from '../../components/MaterialRow';
@@ -13,11 +13,18 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { fetchSubjectWithMaterials } from '../../services/publicLibrary';
 import type { MaterialWithSubject, Subject } from '../../types/database';
 
+function parseRequestedTab(param: string | null): CategoryFilter | null {
+  if (param === 'notes' || param === 'answers') return param;
+  return null;
+}
+
 export function SubjectPage() {
   const { slug = '' } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const requestedTab = parseRequestedTab(searchParams.get('tab'));
   const [subject, setSubject] = useState<Subject | null>(null);
   const [materials, setMaterials] = useState<MaterialWithSubject[]>([]);
-  const [activeTab, setActiveTab] = useState<CategoryFilter>('notes');
+  const [activeTab, setActiveTab] = useState<CategoryFilter>(() => requestedTab ?? 'notes');
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,13 +40,17 @@ export function SubjectPage() {
       setSubject(result.subject);
       setMaterials(result.materials);
 
-      // Default to answers tab only if there are no notes but there are answers
-      const hasNotes = result.materials.some((m) => m.category === 'notes');
-      const hasAnswers = result.materials.some((m) => m.category === 'answers');
-      if (!hasNotes && hasAnswers) {
-        setActiveTab('answers');
+      // Honor explicit query tab first, else default to answers only when notes are empty
+      if (requestedTab) {
+        setActiveTab(requestedTab);
       } else {
-        setActiveTab('notes');
+        const hasNotes = result.materials.some((m) => m.category === 'notes');
+        const hasAnswers = result.materials.some((m) => m.category === 'answers');
+        if (!hasNotes && hasAnswers) {
+          setActiveTab('answers');
+        } else {
+          setActiveTab('notes');
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load subject materials.');
@@ -51,6 +62,12 @@ export function SubjectPage() {
   useEffect(() => {
     loadSubject();
   }, [slug]);
+
+  useEffect(() => {
+    if (requestedTab) {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
 
   const notesMaterials = useMemo(
     () => materials.filter((item) => item.category === 'notes'),
