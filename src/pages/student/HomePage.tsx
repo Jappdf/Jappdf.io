@@ -250,7 +250,7 @@ export function HomePage() {
                   </Link>
 
                   <Link
-                    to="/search?q=prev_answers"
+                    to="/library?tab=previous"
                     className="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-bg-subtle/50"
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -305,7 +305,9 @@ export function HomePage() {
             />
 
             <SubjectList
-              subjects={subjects.slice(0, 6)}
+              subjects={subjects
+                .filter((s) => (s.semester_type ?? 'ongoing') === 'ongoing')
+                .slice(0, 6)}
               emptyTitle="No active subjects yet"
               emptyDescription="Subjects added and activated by administrators will appear here."
             />

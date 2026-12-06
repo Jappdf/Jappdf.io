@@ -4,8 +4,13 @@ import type {
   MaterialCategory,
   MaterialWithSubject,
   Subject,
+  SubjectSemesterType,
   SubjectWithCount,
 } from '../types/database';
+
+function normalizeSemesterType(value: unknown): SubjectSemesterType {
+  return value === 'previous' ? 'previous' : 'ongoing';
+}
 
 function normalizeMaterialRow(row: Record<string, unknown>): MaterialWithSubject {
   const subjectRaw = row.subject as Record<string, unknown> | Record<string, unknown>[] | null;
@@ -33,6 +38,7 @@ function normalizeMaterialRow(row: Record<string, unknown>): MaterialWithSubject
           name: String(subjectObj.name),
           slug: String(subjectObj.slug),
           is_active: Boolean(subjectObj.is_active),
+          semester_type: normalizeSemesterType(subjectObj.semester_type),
         }
       : null,
   };
@@ -68,8 +74,31 @@ export async function fetchActiveSubjects(): Promise<SubjectWithCount[]> {
 
   return ((subjects ?? []) as Subject[]).map((subject) => ({
     ...subject,
+    semester_type: normalizeSemesterType(subject.semester_type),
     published_count: countMap.get(subject.id) ?? 0,
   }));
+}
+
+export async function fetchPreviousSemesterMaterials(): Promise<MaterialWithSubject[]> {
+  if (!isSupabaseConfigured) return [];
+  const client = getSupabaseClient();
+
+  const { data, error } = await client
+    .from('materials')
+    .select('*, subject:subjects!inner(id, name, slug, is_active, semester_type)')
+    .eq('status', 'published')
+    .is('deleted_at', null)
+    .eq('subject.is_active', true)
+    .order('published_at', { ascending: false, nullsFirst: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? [])
+    .map((row) => normalizeMaterialRow(row as Record<string, unknown>))
+    .filter(
+      (item) =>
+        item.category === 'prev_answers' || item.subject?.semester_type === 'previous'
+    );
 }
 
 export async function fetchSubjectWithMaterials(slug: string): Promise<{

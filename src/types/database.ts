@@ -1,6 +1,7 @@
 export type AdminRole = 'OWNER' | 'ADMIN';
 export type MaterialCategory = 'notes' | 'answers' | 'prev_answers';
 export type MaterialStatus = 'draft' | 'published';
+export type SubjectSemesterType = 'ongoing' | 'previous';
 
 export interface Profile {
   user_id: string;
@@ -22,6 +23,7 @@ export interface Subject {
   name: string;
   slug: string;
   description: string;
+  semester_type?: SubjectSemesterType;
   is_active: boolean;
   sort_order: number;
   created_at: string;
@@ -57,7 +59,7 @@ export interface Material {
 }
 
 export interface MaterialWithSubject extends Material {
-  subject: Pick<Subject, 'id' | 'name' | 'slug' | 'is_active'> | null;
+  subject: Pick<Subject, 'id' | 'name' | 'slug' | 'is_active' | 'semester_type'> | null;
 }
 
 export interface ActivityLog {

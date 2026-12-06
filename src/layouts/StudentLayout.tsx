@@ -53,7 +53,15 @@ export function StudentLayout() {
   const navItems: SidebarNavItem[] = useMemo(
     () => [
       { to: '/', label: 'Home', icon: Home, end: true },
-      { to: '/library', label: 'Browse Library', icon: Library },
+      {
+        to: '/library',
+        label: 'Browse Library',
+        icon: Library,
+        children: [
+          { to: '/library', label: 'Ongoing Semester' },
+          { to: '/library?tab=previous', label: 'Previous Semester Answers' },
+        ],
+      },
       { to: '/recent', label: 'Recently Added', icon: Clock },
       { to: '/favorites', label: 'Favorites', icon: Bookmark },
     ],

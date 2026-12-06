@@ -15,7 +15,7 @@ import {
   toggleSubjectActive,
   updateSubject,
 } from '../../services/adminService';
-import type { SubjectAdminSummary } from '../../types/database';
+import type { SubjectAdminSummary, SubjectSemesterType } from '../../types/database';
 
 export function SubjectsPage() {
   const { admin } = useAuth();
@@ -31,6 +31,7 @@ export function SubjectsPage() {
   const [slug, setSlug] = useState('');
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [description, setDescription] = useState('');
+  const [semesterType, setSemesterType] = useState<SubjectSemesterType>('ongoing');
   const [sortOrder, setSortOrder] = useState<number>(0);
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -61,6 +62,7 @@ export function SubjectsPage() {
     setSlug('');
     setSlugManuallyEdited(false);
     setDescription('');
+    setSemesterType('ongoing');
     setSortOrder((subjects[subjects.length - 1]?.sort_order ?? 0) + 10);
     setIsActive(true);
     setActionError(null);
@@ -73,6 +75,7 @@ export function SubjectsPage() {
     setSlug(subj.slug);
     setSlugManuallyEdited(true);
     setDescription(subj.description);
+    setSemesterType(subj.semester_type === 'previous' ? 'previous' : 'ongoing');
     setSortOrder(subj.sort_order);
     setIsActive(subj.is_active);
     setActionError(null);
@@ -107,6 +110,7 @@ export function SubjectsPage() {
           name,
           slug: cleanSlug,
           description,
+          semesterType,
           sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
           isActive,
         });
@@ -116,6 +120,7 @@ export function SubjectsPage() {
           name,
           slug: cleanSlug,
           description,
+          semesterType,
           sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
           isActive,
         });
@@ -242,6 +247,21 @@ export function SubjectsPage() {
 
           <div className="flex flex-wrap items-center gap-6">
             <div>
+              <label htmlFor="subj-semester" className="mb-1.5 block text-sm font-medium">
+                Semester group
+              </label>
+              <select
+                id="subj-semester"
+                value={semesterType}
+                onChange={(e) => setSemesterType(e.target.value as SubjectSemesterType)}
+                className="min-h-[40px] rounded-lg border border-border-neutral bg-bg-page px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
+              >
+                <option value="ongoing">Ongoing Semester</option>
+                <option value="previous">Previous Semester</option>
+              </select>
+            </div>
+
+            <div>
               <label htmlFor="subj-order" className="mb-1.5 block text-sm font-medium">
                 Display order
               </label>
@@ -301,6 +321,7 @@ export function SubjectsPage() {
                 <tr className="border-b border-border-neutral bg-bg-subtle/60 text-xs font-semibold uppercase tracking-wider text-text-muted">
                   <th className="px-4 py-3">Order</th>
                   <th className="px-4 py-3">Subject</th>
+                  <th className="px-4 py-3">Semester</th>
                   <th className="px-4 py-3">Slug</th>
                   <th className="px-4 py-3">Materials</th>
                   <th className="px-4 py-3">Status</th>
@@ -320,6 +341,17 @@ export function SubjectsPage() {
                           {subj.description}
                         </p>
                       )}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          subj.semester_type === 'previous'
+                            ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                            : 'bg-bg-subtle text-text-secondary'
+                        }`}
+                      >
+                        {subj.semester_type === 'previous' ? 'Previous' : 'Ongoing'}
+                      </span>
                     </td>
                     <td className="px-4 py-3.5 font-mono text-xs text-text-secondary">
                       {subj.slug}

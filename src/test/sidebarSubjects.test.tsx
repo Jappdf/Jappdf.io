@@ -4,12 +4,14 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '../context/ThemeContext';
 import { SidebarProvider } from '../context/SidebarContext';
 import { StudentLayout } from '../layouts/StudentLayout';
+import { LibraryPage } from '../pages/student/LibraryPage';
 import { SubjectPage } from '../pages/student/SubjectPage';
 import type { MaterialWithSubject, SubjectWithCount } from '../types/database';
 
 const mockPublicLibrary = vi.hoisted(() => ({
   fetchActiveSubjects: vi.fn(),
   fetchSubjectWithMaterials: vi.fn(),
+  fetchPreviousSemesterMaterials: vi.fn(),
 }));
 
 vi.mock('../lib/supabase', () => ({
@@ -37,6 +39,7 @@ const SUBJECTS: SubjectWithCount[] = [
     name: 'Cloud Data Analytics',
     slug: 'cloud-data-analytics',
     description: 'Distributed processing',
+    semester_type: 'previous',
     is_active: true,
     sort_order: 2,
     created_at: '2026-12-01T00:00:00Z',
@@ -110,6 +113,7 @@ describe('Sidebar Single Subjects Dropdown', () => {
       subject: SUBJECTS[0],
       materials: IOT_MATERIALS,
     });
+    mockPublicLibrary.fetchPreviousSemesterMaterials.mockResolvedValue([IOT_MATERIALS[2]]);
   });
 
   it('hides subject list behind a single collapsible Subjects dropdown until clicked', async () => {
@@ -179,5 +183,51 @@ describe('Sidebar Single Subjects Dropdown', () => {
 
     expect(await screen.findByText('Spring 2024 End Sem Answers')).toBeInTheDocument();
     expect(screen.queryByText('End Sem Solutions 2025')).not.toBeInTheDocument();
+  });
+
+  it('expands Browse Library dropdown in sidebar and splits Ongoing vs Previous Semester Answers on LibraryPage', async () => {
+    const view = render(
+      <MemoryRouter initialEntries={['/']}>
+        <ThemeProvider>
+          <SidebarProvider>
+            <Routes>
+              <Route element={<StudentLayout />}>
+                <Route path="/" element={<div>Home View</div>} />
+                <Route path="/library" element={<LibraryPage />} />
+              </Route>
+            </Routes>
+          </SidebarProvider>
+        </ThemeProvider>
+      </MemoryRouter>
+    );
+
+    const browseButtons = await screen.findAllByRole('button', { name: /Browse Library/i });
+    expect(browseButtons[0]).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(browseButtons[0]);
+    expect(browseButtons[0]).toHaveAttribute('aria-expanded', 'true');
+    const ongoingLinks = screen.getAllByRole('link', { name: 'Ongoing Semester' });
+    const prevLinks = screen.getAllByRole('link', { name: 'Previous Semester Answers' });
+    expect(ongoingLinks[0]).toHaveAttribute('href', '/library');
+    expect(prevLinks[0]).toHaveAttribute('href', '/library?tab=previous');
+    view.unmount();
+
+    // Ongoing tab shows ongoing subjects only
+    const libView = render(
+      <MemoryRouter initialEntries={['/library']}>
+        <Routes>
+          <Route path="/library" element={<LibraryPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { name: 'IoT Programming' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Cloud Data Analytics' })).not.toBeInTheDocument();
+
+    // Switch to Previous Semester Answers tab -> shows previous subject and past-sem PDF
+    fireEvent.click(screen.getByRole('tab', { name: /Previous Semester Answers/i }));
+    expect(await screen.findByRole('heading', { name: 'Cloud Data Analytics' })).toBeInTheDocument();
+    expect(await screen.findByText('Spring 2024 End Sem Answers')).toBeInTheDocument();
+    libView.unmount();
   });
 });

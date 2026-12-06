@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { SidebarNavGroup, type SidebarNavItem } from './SidebarNavGroup';
 import { useSidebar } from '../context/SidebarContext';
 
-export interface SidebarNavItem {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-  end?: boolean;
-  badge?: string | number;
-}
+export type { SidebarNavItem, SidebarNavChild } from './SidebarNavGroup';
 
 interface CollapsibleSidebarProps {
   items: SidebarNavItem[];
@@ -82,6 +77,10 @@ export function CollapsibleSidebar({
         {/* Navigation links */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {items.map((item) => {
+            if (!isCollapsed && item.children && item.children.length > 0) {
+              return <SidebarNavGroup key={item.to} item={item} size="desktop" />;
+            }
+
             const Icon = item.icon;
             return (
               <NavLink

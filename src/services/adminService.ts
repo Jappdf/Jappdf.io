@@ -8,6 +8,7 @@ import type {
   MaterialWithSubject,
   Subject,
   SubjectAdminSummary,
+  SubjectSemesterType,
 } from '../types/database';
 
 const PRIVATE_BUCKET = 'materials';
@@ -149,6 +150,7 @@ export async function fetchAllSubjectsAdmin(): Promise<SubjectAdminSummary[]> {
     const c = counts.get(subj.id) ?? { published: 0, draft: 0 };
     return {
       ...subj,
+      semester_type: subj.semester_type === 'previous' ? 'previous' : 'ongoing',
       published_count: c.published,
       draft_count: c.draft,
       total_count: c.published + c.draft,
@@ -161,9 +163,12 @@ export async function createSubject(params: {
   name: string;
   slug: string;
   description: string;
+  semesterType?: SubjectSemesterType;
   sortOrder: number;
   isActive: boolean;
 }): Promise<Subject> {
+  const semesterType: SubjectSemesterType =
+    params.semesterType === 'previous' ? 'previous' : 'ongoing';
   const client = getSupabaseClient();
   const { data, error } = await client
     .from('subjects')
@@ -171,6 +176,7 @@ export async function createSubject(params: {
       name: params.name.trim(),
       slug: params.slug.trim(),
       description: params.description.trim(),
+      semester_type: semesterType,
       sort_order: params.sortOrder,
       is_active: params.isActive,
     })
@@ -184,7 +190,12 @@ export async function createSubject(params: {
     action: 'subject.created',
     entityType: 'subject',
     entityId: data.id,
-    metadata: { name: data.name, slug: data.slug, is_active: data.is_active },
+    metadata: {
+      name: data.name,
+      slug: data.slug,
+      semester_type: data.semester_type,
+      is_active: data.is_active,
+    },
   });
 
   return data as Subject;
@@ -196,9 +207,12 @@ export async function updateSubject(params: {
   name: string;
   slug: string;
   description: string;
+  semesterType?: SubjectSemesterType;
   sortOrder: number;
   isActive: boolean;
 }): Promise<Subject> {
+  const semesterType: SubjectSemesterType =
+    params.semesterType === 'previous' ? 'previous' : 'ongoing';
   const client = getSupabaseClient();
   const { data, error } = await client
     .from('subjects')
@@ -206,6 +220,7 @@ export async function updateSubject(params: {
       name: params.name.trim(),
       slug: params.slug.trim(),
       description: params.description.trim(),
+      semester_type: semesterType,
       sort_order: params.sortOrder,
       is_active: params.isActive,
     })
@@ -220,7 +235,12 @@ export async function updateSubject(params: {
     action: 'subject.updated',
     entityType: 'subject',
     entityId: data.id,
-    metadata: { name: data.name, slug: data.slug, is_active: data.is_active },
+    metadata: {
+      name: data.name,
+      slug: data.slug,
+      semester_type: data.semester_type,
+      is_active: data.is_active,
+    },
   });
 
   return data as Subject;
