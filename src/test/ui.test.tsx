@@ -5,6 +5,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { SidebarProvider } from '../context/SidebarContext';
 import { StudentLayout } from '../layouts/StudentLayout';
 import { PDFToolbar } from '../components/pdf/PDFToolbar';
+import { SubjectRow } from '../components/SubjectRow';
 
 describe('UI Components: Sidebar, Mobile Drawer, Theme, and PDFToolbar', () => {
   beforeEach(() => {
@@ -128,5 +129,28 @@ describe('UI Components: Sidebar, Mobile Drawer, Theme, and PDFToolbar', () => {
     expect(
       screen.getByText(/scanned image-only PDF\. Text search is unavailable/i)
     ).toBeInTheDocument();
+  });
+
+  it('omits fallback text when a subject has no description', () => {
+    render(
+      <MemoryRouter>
+        <SubjectRow
+          subject={{
+            id: 'subj-empty-desc',
+            name: 'Operating Systems',
+            slug: 'operating-systems',
+            description: '   ',
+            is_active: true,
+            sort_order: 1,
+            created_at: '2026-12-01T00:00:00Z',
+            updated_at: '2026-12-01T00:00:00Z',
+            published_count: 0,
+          }}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Operating Systems' })).toBeInTheDocument();
+    expect(screen.queryByText(/No description provided/i)).not.toBeInTheDocument();
   });
 });

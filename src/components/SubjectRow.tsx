@@ -10,15 +10,17 @@ interface SubjectRowProps {
 export function SubjectRow({ subject }: SubjectRowProps) {
   const countLabel =
     subject.published_count === 1 ? '1 PDF' : `${subject.published_count} PDFs`;
+  const trimmedDescription = subject.description?.trim() ?? '';
+  const hasDescription = trimmedDescription.length > 0;
 
   return (
     <Link
       to={`/library/${subject.slug}`}
       className="group flex flex-col justify-between gap-3 rounded-xl border border-border-neutral bg-bg-surface p-5 shadow-subtle transition-colors hover:border-border-strong hover:bg-bg-subtle/40 sm:flex-row sm:items-center"
     >
-      <div className="flex min-w-0 items-start gap-3.5">
+      <div className={`flex min-w-0 gap-3.5 ${hasDescription ? 'items-start' : 'items-center'}`}>
         <div
-          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${getSubjectTintClass(
+          className={`${hasDescription ? 'mt-0.5 ' : ''}flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${getSubjectTintClass(
             subject.slug
           )}`}
         >
@@ -28,12 +30,10 @@ export function SubjectRow({ subject }: SubjectRowProps) {
           <h3 className="font-serif-heading text-lg font-medium text-text-primary group-hover:text-accent">
             {subject.name}
           </h3>
-          {subject.description ? (
+          {hasDescription && (
             <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-text-secondary">
-              {subject.description}
+              {trimmedDescription}
             </p>
-          ) : (
-            <p className="mt-1 text-sm italic text-text-muted">No description provided.</p>
           )}
         </div>
       </div>
