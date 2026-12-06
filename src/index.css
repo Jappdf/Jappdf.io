@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-bg-page: var(--bg-page);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-hover: var(--bg-hover);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-border-neutral: var(--border-neutral);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+
+  --color-ice-soft: var(--ice-soft);
+  --color-ice-text: var(--ice-text);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+}
+
+:root {
+  color-scheme: light;
+  /* Winter Frost & Parchment */
+  --bg-page: #f5f7f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ebf0f4;
+  --bg-hover: #e1e8ee;
+
+  --text-primary: #182026;
+  --text-secondary: #46535d;
+  --text-muted: #687682;
+
+  --border-neutral: #dce3ea;
+  --border-strong: #c4ced8;
+
+  /* Alpine Pine Accent */
+  --accent: #215743;
+  --accent-hover: #184333;
+  --accent-soft: #e6f1ec;
+  --accent-text: #ffffff;
+
+  /* Glacier Ice Secondary Accent */
+  --ice-soft: #e8f0f7;
+  --ice-text: #2c5574;
+  --frost-ink: rgba(74, 118, 154, 0.22);
+  --frost-mist: rgba(168, 200, 226, 0.18);
+
+  --danger: #9e2a2b;
+  --danger-soft: #fbeeed;
+  --warning: #8f5b14;
+  --warning-soft: #fbf4e4;
+
+  --shadow-subtle: 0 1px 2px 0 rgba(24, 32, 38, 0.04), 0 1px 3px 0 rgba(24, 32, 38, 0.03);
+  --shadow-elevated: 0 12px 28px -6px rgba(24, 32, 38, 0.09), 0 4px 12px -4px rgba(24, 32, 38, 0.05);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* Winter Solstice Slate */
+  --bg-page: #101417;
+  --bg-surface: #171c20;
+  --bg-subtle: #1f262c;
+  --bg-hover: #283138;
+
+  --text-primary: #eef2f5;
+  --text-secondary: #b1bcc4;
+  --text-muted: #7f8c96;
+
+  --border-neutral: #273038;
+  --border-strong: #394550;
+
+  /* Frost-Lit Pine Accent */
+  --accent: #4c9a79;
+  --accent-hover: #5cad8b;
+  --accent-soft: #172c24;
+  --accent-text: #ffffff;
+
+  /* Glacier Ice Secondary Accent */
+  --ice-soft: #1a2733;
+  --ice-text: #83b4d8;
+  --frost-ink: rgba(214, 232, 246, 0.24);
+  --frost-mist: rgba(176, 208, 234, 0.08);
+
+  --danger: #e06c6d;
+  --danger-soft: #311d1d;
+  --warning: #dfa34c;
+  --warning-soft: #2e2517;
+
+  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-elevated: 0 16px 34px -6px rgba(0, 0, 0, 0.5);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif-heading {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.shadow-subtle {
+  box-shadow: var(--shadow-subtle);
+}
+
+.shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Subtle diagonal frost hatch for empty/accent surfaces */
+.winter-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    color-mix(in srgb, var(--border-neutral) 55%, transparent) 8px,
+    color-mix(in srgb, var(--border-neutral) 55%, transparent) 9px
+  );
+}
+
+/* Whisper-light frosted corner mist matching winter frost filigree */
+.frost-surface {
+  background-image:
+    radial-gradient(240px 140px at 100% 0%, var(--frost-mist), transparent 72%),
+    radial-gradient(220px 130px at 0% 100%, var(--frost-mist), transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

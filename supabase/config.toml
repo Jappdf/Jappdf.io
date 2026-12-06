@@ -1,0 +1,35 @@
+project_id = "jappdf"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+enable_signup = false
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[functions.get-pdf-url]
+verify_jwt = false
+
+[functions.admin-materials]
+verify_jwt = false
+
+[functions.admin-invite]
+verify_jwt = false
+
+[functions.accept-invite]
+verify_jwt = false
+
+[functions.admin-manage]
+verify_jwt = false
+
+[functions.bootstrap-owner]
+verify_jwt = false
