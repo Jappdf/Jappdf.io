@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Bookmark,
+  BookOpen,
   ChevronRight,
   Clock,
   Home,
@@ -15,26 +16,19 @@ import { MobileNavigationDrawer } from '../components/MobileNavigationDrawer';
 import { Header } from '../components/Header';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { QuickSearchModal } from '../components/QuickSearchModal';
-import {
-  SidebarSubjectDropdown,
-  type SubjectMaterialsEntry,
-} from '../components/SidebarSubjectDropdown';
+import { SidebarSubjectDropdown } from '../components/SidebarSubjectDropdown';
 import { SnowfallOverlay } from '../components/SnowfallOverlay';
 import { TOOLS_CATALOG } from '../data/toolsCatalog';
 import { useSidebar } from '../context/SidebarContext';
-import { getSubjectTintClass } from '../lib/subjectTint';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { fetchActiveSubjects, fetchSubjectWithMaterials } from '../services/publicLibrary';
+import { fetchActiveSubjects } from '../services/publicLibrary';
 import type { SubjectWithCount } from '../types/database';
 
 export function StudentLayout() {
   const { closeMobile } = useSidebar();
   const { pathname } = useLocation();
   const [subjects, setSubjects] = useState<SubjectWithCount[]>([]);
-  const [expandedSubjectIds, setExpandedSubjectIds] = useState<Record<string, boolean>>({});
-  const [subjectMaterials, setSubjectMaterials] = useState<Record<string, SubjectMaterialsEntry>>(
-    {}
-  );
+  const [subjectsExpanded, setSubjectsExpanded] = useState(false);
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(() => {
     try {
@@ -78,39 +72,6 @@ export function StudentLayout() {
       active = false;
     };
   }, []);
-
-  const handleToggleSubject = (subj: SubjectWithCount) => {
-    const nextOpen = !expandedSubjectIds[subj.id];
-    setExpandedSubjectIds((prev) => ({ ...prev, [subj.id]: nextOpen }));
-
-    if (!nextOpen || !isSupabaseConfigured || subj.published_count === 0) {
-      return;
-    }
-
-    const existing = subjectMaterials[subj.slug];
-    if (existing && (existing.loading || existing.materials.length > 0)) {
-      return;
-    }
-
-    setSubjectMaterials((prev) => ({
-      ...prev,
-      [subj.slug]: { loading: true, error: false, materials: [] },
-    }));
-
-    fetchSubjectWithMaterials(subj.slug)
-      .then(({ materials }) => {
-        setSubjectMaterials((prev) => ({
-          ...prev,
-          [subj.slug]: { loading: false, error: false, materials },
-        }));
-      })
-      .catch(() => {
-        setSubjectMaterials((prev) => ({
-          ...prev,
-          [subj.slug]: { loading: false, error: true, materials: [] },
-        }));
-      });
-  };
 
   // Ctrl+K / Cmd+K quick search shortcut
   useEffect(() => {
@@ -159,31 +120,26 @@ export function StudentLayout() {
 
           {subjects.length > 0 && (
             <div className="space-y-1 border-t border-border-neutral pt-3">
-              {subjects.slice(0, 6).map((subj) => (
-                <NavLink
-                  key={subj.id}
-                  to={`/library/${subj.slug}`}
-                  className={({ isActive }) =>
-                    `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
-                      isActive ? 'bg-nav-active-bg' : 'hover:bg-bg-hover'
-                    }`
-                  }
+              <NavLink
+                to="/library"
+                className={({ isActive }) =>
+                  `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
+                    isActive || pathname.startsWith('/library/')
+                      ? 'bg-nav-active-bg'
+                      : 'hover:bg-bg-hover'
+                  }`
+                }
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-md border border-accent/20 bg-accent-soft text-accent">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
                 >
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-md border text-[11px] font-semibold ${getSubjectTintClass(
-                      subj.slug
-                    )}`}
-                  >
-                    {subj.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <span
-                    role="tooltip"
-                    className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
-                  >
-                    {subj.name} ({subj.published_count})
-                  </span>
-                </NavLink>
-              ))}
+                  Subjects ({subjects.length})
+                </span>
+              </NavLink>
             </div>
           )}
         </div>
@@ -248,32 +204,14 @@ export function StudentLayout() {
         </div>
 
         {subjects.length > 0 && (
-          <div className="space-y-1.5 border-t border-border-neutral pt-3">
-            <div className="flex items-center justify-between px-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                Subjects
-              </span>
-              <Link
-                to="/library"
-                onClick={closeMobile}
-                className="text-[11px] font-medium text-accent hover:underline"
-              >
-                All
-              </Link>
-            </div>
-            <div className="space-y-0.5">
-              {subjects.map((subj) => (
-                <SidebarSubjectDropdown
-                  key={subj.id}
-                  subject={subj}
-                  isActiveRoute={pathname === `/library/${subj.slug}`}
-                  isExpanded={Boolean(expandedSubjectIds[subj.id])}
-                  materialsEntry={subjectMaterials[subj.slug]}
-                  onToggle={handleToggleSubject}
-                  onNavigate={closeMobile}
-                />
-              ))}
-            </div>
+          <div className="border-t border-border-neutral pt-3">
+            <SidebarSubjectDropdown
+              subjects={subjects}
+              isSubjectRoute={pathname.startsWith('/library/')}
+              isExpanded={subjectsExpanded}
+              onToggle={() => setSubjectsExpanded((prev) => !prev)}
+              onNavigate={closeMobile}
+            />
           </div>
         )}
       </div>

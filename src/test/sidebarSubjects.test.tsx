@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '../context/ThemeContext';
 import { SidebarProvider } from '../context/SidebarContext';
@@ -84,19 +84,17 @@ const IOT_MATERIALS: MaterialWithSubject[] = [
   },
 ];
 
-describe('Sidebar Subject Dropdowns', () => {
+describe('Sidebar Single Subjects Dropdown', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPublicLibrary.fetchActiveSubjects.mockResolvedValue(SUBJECTS);
-    mockPublicLibrary.fetchSubjectWithMaterials.mockImplementation(async (slug: string) => {
-      if (slug === 'iot-programming') {
-        return { subject: SUBJECTS[0], materials: IOT_MATERIALS };
-      }
-      return { subject: SUBJECTS[1], materials: [] };
+    mockPublicLibrary.fetchSubjectWithMaterials.mockResolvedValue({
+      subject: SUBJECTS[0],
+      materials: IOT_MATERIALS,
     });
   });
 
-  it('expands subject dropdowns on click to show PDFs, category links, and All <count> links', async () => {
+  it('hides subject list behind a single collapsible Subjects dropdown until clicked', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <ThemeProvider>
@@ -111,46 +109,26 @@ describe('Sidebar Subject Dropdowns', () => {
       </MemoryRouter>
     );
 
-    const iotButtons = await screen.findAllByRole('button', { name: /IoT Programming/i });
-    expect(iotButtons[0]).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText('MQTT Protocol Notes')).not.toBeInTheDocument();
+    const subjectsButtons = await screen.findAllByRole('button', { name: /Subjects/i });
+    expect(subjectsButtons[0]).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: /IoT Programming/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Cloud Data Analytics/i })).not.toBeInTheDocument();
 
-    // Expand IoT Programming -> fetches materials and renders PDF + All 2 links
-    fireEvent.click(iotButtons[0]);
+    // Expand Subjects dropdown -> displays subjects inside guide rail + All 2 link
+    fireEvent.click(subjectsButtons[0]);
 
-    expect(iotButtons[0]).toHaveAttribute('aria-expanded', 'true');
-    const mqttLinks = await screen.findAllByRole('link', { name: 'MQTT Protocol Notes' });
-    expect(mqttLinks[0]).toHaveAttribute('href', '/reader/mat-iot-1');
-    const allTwoLinks = screen.getAllByRole('link', { name: /All 2/i });
-    expect(allTwoLinks[0]).toHaveAttribute('href', '/library/iot-programming');
-    expect(mockPublicLibrary.fetchSubjectWithMaterials).toHaveBeenCalledTimes(1);
+    expect(subjectsButtons[0]).toHaveAttribute('aria-expanded', 'true');
+    const iotLinks = await screen.findAllByRole('link', { name: /IoT Programming/i });
+    expect(iotLinks[0]).toHaveAttribute('href', '/library/iot-programming');
+    const cloudLinks = screen.getAllByRole('link', { name: /Cloud Data Analytics/i });
+    expect(cloudLinks[0]).toHaveAttribute('href', '/library/cloud-data-analytics');
+    const allLinks = screen.getAllByRole('link', { name: /All 2/i });
+    expect(allLinks[0]).toHaveAttribute('href', '/library');
 
-    // Expand empty subject simultaneously -> shows Lecture Notes, Exam Answers, All 0 without extra fetch
-    const cloudButtons = screen.getAllByRole('button', { name: /Cloud Data Analytics/i });
-    fireEvent.click(cloudButtons[0]);
-
-    expect(iotButtons[0]).toHaveAttribute('aria-expanded', 'true');
-    expect(cloudButtons[0]).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getAllByRole('link', { name: 'Lecture Notes' })[0]).toHaveAttribute(
-      'href',
-      '/library/cloud-data-analytics?tab=notes'
-    );
-    expect(screen.getAllByRole('link', { name: 'Exam Answers' })[0]).toHaveAttribute(
-      'href',
-      '/library/cloud-data-analytics?tab=answers'
-    );
-    expect(screen.getAllByRole('link', { name: /All 0/i })[0]).toHaveAttribute(
-      'href',
-      '/library/cloud-data-analytics'
-    );
-    expect(mockPublicLibrary.fetchSubjectWithMaterials).toHaveBeenCalledTimes(1);
-
-    // Clicking again collapses dropdown
-    fireEvent.click(iotButtons[0]);
-    await waitFor(() => {
-      expect(iotButtons[0]).toHaveAttribute('aria-expanded', 'false');
-    });
-    expect(screen.queryByText('MQTT Protocol Notes')).not.toBeInTheDocument();
+    // Click again to collapse
+    fireEvent.click(subjectsButtons[0]);
+    expect(subjectsButtons[0]).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: /IoT Programming/i })).not.toBeInTheDocument();
   });
 
   it('honors ?tab=answers query param on SubjectPage', async () => {
