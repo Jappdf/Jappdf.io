@@ -78,7 +78,7 @@ describe('Student Tools Suite', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { name: 'Student Tools' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tools' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /All Tools\s*10/i })).toBeInTheDocument();
     expect(screen.getAllByText('Images Editor').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('PDF Merger').length).toBeGreaterThanOrEqual(1);

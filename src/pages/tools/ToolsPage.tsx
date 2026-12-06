@@ -36,7 +36,7 @@ export function ToolsPage() {
             <span>100% browser-based · files never leave your device</span>
           </div>
           <h1 className="font-serif-heading text-3xl font-semibold text-text-primary">
-            Student Tools
+            Tools
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-text-secondary sm:text-base">
             Fast image, PDF, and Word utilities built right into Jappdf so you can convert, edit,

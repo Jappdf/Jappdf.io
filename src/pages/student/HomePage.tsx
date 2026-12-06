@@ -339,11 +339,11 @@ export function HomePage() {
             )}
           </section>
 
-          {/* 03 Student Tools */}
+          {/* 03 Tools */}
           <section className="space-y-4">
             <SectionHeader
               index="03"
-              title="Student Tools"
+              title="Tools"
               subtitle="Convert, edit, merge, and compress images, PDFs, and Word files directly in your browser."
               actionTo="/tools"
               actionLabel="All tools"
