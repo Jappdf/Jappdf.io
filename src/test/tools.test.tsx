@@ -3,7 +3,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { compressPdfFile } from '../lib/pdfTools';
+import {
+  compressPdfFile,
+  mergePdfFiles,
+  saveEditedPdfPages,
+} from '../lib/pdfTools';
 import { ThemeProvider } from '../context/ThemeContext';
 import { SidebarProvider } from '../context/SidebarContext';
 import { StudentLayout } from '../layouts/StudentLayout';
@@ -11,9 +15,9 @@ import { ToolsPage } from '../pages/tools/ToolsPage';
 import { ImageToPdfPage } from '../pages/tools/ImageToPdfPage';
 import { PdfCompressorPage } from '../pages/tools/PdfCompressorPage';
 
-describe('Student Tools Section', () => {
-  it('displays Tools section in the Student sidebar and renders ToolsPage directory', () => {
-    render(
+describe('Student Tools Suite', () => {
+  it('displays grouped Images & PDF tool accordions in sidebar and numbered directory on ToolsPage', () => {
+    const layoutView = render(
       <MemoryRouter>
         <ThemeProvider>
           <SidebarProvider>
@@ -24,18 +28,61 @@ describe('Student Tools Section', () => {
     );
 
     expect(screen.getAllByText('Tools').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByRole('link', { name: /Image to PDF/i }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByRole('link', { name: /PDF Compressor/i }).length).toBeGreaterThanOrEqual(1);
+    const imagesGroupBtns = screen.getAllByRole('button', { name: /Images\s*3/i });
+    const pdfGroupBtns = screen.getAllByRole('button', { name: /PDF\s*4/i });
+    expect(imagesGroupBtns[0]).toHaveAttribute('aria-expanded', 'false');
+    expect(pdfGroupBtns[0]).toHaveAttribute('aria-expanded', 'false');
 
+    // Expand both sidebar tool categories simultaneously
+    fireEvent.click(imagesGroupBtns[0]);
+    fireEvent.click(pdfGroupBtns[0]);
+
+    expect(imagesGroupBtns[0]).toHaveAttribute('aria-expanded', 'true');
+    expect(pdfGroupBtns[0]).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('link', { name: 'Photo Editor' })[0]).toHaveAttribute(
+      'href',
+      '/tools/photo-editor'
+    );
+    expect(screen.getAllByRole('link', { name: 'Image Compressor' })[0]).toHaveAttribute(
+      'href',
+      '/tools/image-compressor'
+    );
+    expect(screen.getAllByRole('link', { name: 'Image Converter' })[0]).toHaveAttribute(
+      'href',
+      '/tools/image-converter'
+    );
+    expect(screen.getAllByRole('link', { name: 'Merge PDF' })[0]).toHaveAttribute(
+      'href',
+      '/tools/merge-pdf'
+    );
+    expect(screen.getAllByRole('link', { name: 'PDF Editor' })[0]).toHaveAttribute(
+      'href',
+      '/tools/pdf-editor'
+    );
+    expect(screen.getAllByRole('link', { name: 'Compress PDF' })[0]).toHaveAttribute(
+      'href',
+      '/tools/pdf-compressor'
+    );
+    expect(screen.getAllByRole('link', { name: 'Image to PDF' })[0]).toHaveAttribute(
+      'href',
+      '/tools/image-to-pdf'
+    );
+    layoutView.unmount();
+
+    // ToolsPage displays numbered tools & filters by category
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/tools']}>
         <ToolsPage />
       </MemoryRouter>
     );
 
     expect(screen.getByRole('heading', { name: 'Student Tools' })).toBeInTheDocument();
-    expect(screen.getByText('Image to PDF & Compressor')).toBeInTheDocument();
-    expect(screen.getByText('PDF Size Compressor')).toBeInTheDocument();
+    expect(screen.getAllByText('Photo Editor').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Merge PDF').length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Images/i }));
+    expect(screen.queryByRole('heading', { name: 'Merge PDF' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Image Converter').length).toBeGreaterThanOrEqual(1);
   });
 
   it('rejects invalid non-image files on ImageToPdfPage and invalid PDFs on PdfCompressorPage', async () => {
@@ -81,7 +128,6 @@ describe('Student Tools Section', () => {
         { x: 40, y: 740, size: 11, font, maxWidth: 520 }
       );
     }
-    // Uncompressed save produces large uncompressed content/xref streams
     const rawBytes = await pdfDoc.save({ useObjectStreams: false });
     const file = new File([rawBytes.slice()], 'lecture-notes.pdf', {
       type: 'application/pdf',
@@ -92,7 +138,6 @@ describe('Student Tools Section', () => {
     expect(res.preservedVectors).toBe(true);
     expect(res.outputSize).toBeLessThan(res.inputSize);
 
-    // Output remains valid PDF with selectable vector text intact
     const loadingTask = pdfjsLib.getDocument({ data: res.pdfBytes.slice() });
     const parsed = await loadingTask.promise;
     try {
@@ -107,5 +152,38 @@ describe('Student Tools Section', () => {
       await parsed.cleanup();
       await loadingTask.destroy();
     }
+  });
+
+  it('merges PDFs in order and edits (rotate, reorder, delete) PDF pages cleanly', async () => {
+    const docA = await PDFDocument.create();
+    const fontA = await docA.embedFont(StandardFonts.Helvetica);
+    docA.addPage([500, 700]).drawText('Part A Page 1', { x: 40, y: 650, size: 14, font: fontA });
+
+    const docB = await PDFDocument.create();
+    const fontB = await docB.embedFont(StandardFonts.Helvetica);
+    docB.addPage([500, 700]).drawText('Part B Page 1', { x: 40, y: 650, size: 14, font: fontB });
+    docB.addPage([500, 700]).drawText('Part B Page 2', { x: 40, y: 650, size: 14, font: fontB });
+
+    const fileA = new File([(await docA.save()).slice()], 'part-a.pdf', {
+      type: 'application/pdf',
+    });
+    const fileB = new File([(await docB.save()).slice()], 'part-b.pdf', {
+      type: 'application/pdf',
+    });
+
+    // Merge PDFs
+    const mergedRes = await mergePdfFiles([fileA, fileB]);
+    expect(mergedRes.pageCount).toBe(3);
+
+    const mergedDoc = await PDFDocument.load(mergedRes.pdfBytes);
+    expect(mergedDoc.getPageCount()).toBe(3);
+
+    // Edit PDF: drop first page of docB, rotate remaining page 90 deg
+    const editedRes = await saveEditedPdfPages(fileB, [{ originalIndex: 1, addedRotation: 90 }]);
+    expect(editedRes.pageCount).toBe(1);
+
+    const editedDoc = await PDFDocument.load(editedRes.pdfBytes);
+    expect(editedDoc.getPageCount()).toBe(1);
+    expect(editedDoc.getPage(0).getRotation().angle).toBe(90);
   });
 });

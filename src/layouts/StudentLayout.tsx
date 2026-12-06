@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Bookmark,
   BookOpen,
-  ChevronRight,
   Clock,
   Home,
   Library,
@@ -16,9 +15,14 @@ import { MobileNavigationDrawer } from '../components/MobileNavigationDrawer';
 import { Header } from '../components/Header';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { QuickSearchModal } from '../components/QuickSearchModal';
+import { SidebarAccordionList } from '../components/SidebarAccordionList';
 import { SidebarSubjectDropdown } from '../components/SidebarSubjectDropdown';
 import { SnowfallOverlay } from '../components/SnowfallOverlay';
-import { TOOLS_CATALOG } from '../data/toolsCatalog';
+import {
+  getToolsByCategory,
+  TOOL_CATEGORIES,
+  type ToolCategoryId,
+} from '../data/toolsCatalog';
 import { useSidebar } from '../context/SidebarContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { fetchActiveSubjects } from '../services/publicLibrary';
@@ -29,6 +33,9 @@ export function StudentLayout() {
   const { pathname } = useLocation();
   const [subjects, setSubjects] = useState<SubjectWithCount[]>([]);
   const [subjectsExpanded, setSubjectsExpanded] = useState(false);
+  const [expandedToolGroups, setExpandedToolGroups] = useState<
+    Record<ToolCategoryId, boolean>
+  >({ images: false, pdf: false });
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(() => {
     try {
@@ -125,20 +132,20 @@ export function StudentLayout() {
               ongoingSubjects.length > 0 ? 'border-t border-border-neutral pt-3' : ''
             }`}
           >
-            {TOOLS_CATALOG.map((tool) => {
-              const Icon = tool.icon;
+            {TOOL_CATEGORIES.map((category) => {
+              const Icon = category.icon;
+              const categoryTools = getToolsByCategory(category.id);
+              const isGroupActive = categoryTools.some((t) => pathname === t.to);
               return (
                 <NavLink
-                  key={tool.id}
-                  to={tool.to}
-                  className={({ isActive }) =>
-                    `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
-                      isActive ? 'bg-nav-active-bg' : 'hover:bg-bg-hover'
-                    }`
-                  }
+                  key={category.id}
+                  to={`/tools?category=${category.id}`}
+                  className={`group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
+                    isGroupActive ? 'bg-nav-active-bg' : 'hover:bg-bg-hover'
+                  }`}
                 >
                   <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-md border ${tool.tintClass}`}
+                    className={`flex h-6 w-6 items-center justify-center rounded-md border ${category.tintClass}`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
@@ -146,7 +153,7 @@ export function StudentLayout() {
                     role="tooltip"
                     className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
                   >
-                    {tool.shortTitle}
+                    {category.label} ({categoryTools.length})
                   </span>
                 </NavLink>
               );
@@ -189,42 +196,31 @@ export function StudentLayout() {
             </Link>
           </div>
           <div className="space-y-0.5">
-            {TOOLS_CATALOG.map((tool) => {
-              const Icon = tool.icon;
+            {TOOL_CATEGORIES.map((category) => {
+              const categoryTools = getToolsByCategory(category.id);
+              const isGroupRouteActive = categoryTools.some((t) => pathname === t.to);
               return (
-                <NavLink
-                  key={tool.id}
-                  to={tool.to}
-                  onClick={closeMobile}
-                  className={({ isActive }) =>
-                    `group flex min-h-[38px] items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
-                      isActive
-                        ? 'bg-nav-active-bg text-nav-active-text shadow-subtle'
-                        : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
-                    }`
+                <SidebarAccordionList
+                  key={category.id}
+                  title={category.label}
+                  count={categoryTools.length}
+                  icon={category.icon}
+                  tintClass={category.tintClass}
+                  isGroupRouteActive={isGroupRouteActive}
+                  isExpanded={Boolean(expandedToolGroups[category.id])}
+                  items={categoryTools.map((tool) => ({
+                    to: tool.to,
+                    label: tool.shortTitle,
+                  }))}
+                  allHref={`/tools?category=${category.id}`}
+                  onToggle={() =>
+                    setExpandedToolGroups((prev) => ({
+                      ...prev,
+                      [category.id]: !prev[category.id],
+                    }))
                   }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${tool.tintClass}`}
-                        >
-                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                        <span className="truncate">{tool.shortTitle}</span>
-                      </span>
-                      <ChevronRight
-                        className={`h-3.5 w-3.5 shrink-0 ${
-                          isActive
-                            ? 'text-nav-active-text'
-                            : 'text-text-muted group-hover:text-text-primary'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </>
-                  )}
-                </NavLink>
+                  onNavigate={closeMobile}
+                />
               );
             })}
           </div>

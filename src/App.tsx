@@ -20,6 +20,25 @@ const ReaderPage = lazy(() =>
 const ToolsPage = lazy(() =>
   import('./pages/tools/ToolsPage').then((m) => ({ default: m.ToolsPage }))
 );
+const PhotoEditorPage = lazy(() =>
+  import('./pages/tools/PhotoEditorPage').then((m) => ({ default: m.PhotoEditorPage }))
+);
+const ImageCompressorPage = lazy(() =>
+  import('./pages/tools/ImageCompressorPage').then((m) => ({
+    default: m.ImageCompressorPage,
+  }))
+);
+const ImageConverterPage = lazy(() =>
+  import('./pages/tools/ImageConverterPage').then((m) => ({
+    default: m.ImageConverterPage,
+  }))
+);
+const MergePdfPage = lazy(() =>
+  import('./pages/tools/MergePdfPage').then((m) => ({ default: m.MergePdfPage }))
+);
+const PdfEditorPage = lazy(() =>
+  import('./pages/tools/PdfEditorPage').then((m) => ({ default: m.PdfEditorPage }))
+);
 const ImageToPdfPage = lazy(() =>
   import('./pages/tools/ImageToPdfPage').then((m) => ({ default: m.ImageToPdfPage }))
 );
@@ -104,6 +123,11 @@ export function App() {
                   <Route path="/favorites" element={<FavoritesPage />} />
                   <Route path="/search" element={<SearchPage />} />
                   <Route path="/tools" element={<ToolsPage />} />
+                  <Route path="/tools/photo-editor" element={<PhotoEditorPage />} />
+                  <Route path="/tools/image-compressor" element={<ImageCompressorPage />} />
+                  <Route path="/tools/image-converter" element={<ImageConverterPage />} />
+                  <Route path="/tools/merge-pdf" element={<MergePdfPage />} />
+                  <Route path="/tools/pdf-editor" element={<PdfEditorPage />} />
                   <Route path="/tools/image-to-pdf" element={<ImageToPdfPage />} />
                   <Route path="/tools/pdf-compressor" element={<PdfCompressorPage />} />
                 </Route>

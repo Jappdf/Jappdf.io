@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { SearchBar } from '../../components/SearchBar';
 import { FrostCorners } from '../../components/FrostCorners';
+import { ToolsDirectoryCard } from '../../components/ToolsDirectoryCard';
 import { TOOLS_CATALOG } from '../../data/toolsCatalog';
 import { SubjectList } from '../../components/SubjectList';
 import { MaterialRow } from '../../components/MaterialRow';
@@ -343,43 +344,12 @@ export function HomePage() {
             <SectionHeader
               index="03"
               title="Student Tools"
-              subtitle="Prepare, combine, or shrink study PDFs directly in your browser."
+              subtitle="Edit photos, convert images, merge, or compress PDFs directly in your browser."
               actionTo="/tools"
               actionLabel="All tools"
             />
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              {TOOLS_CATALOG.map((tool) => {
-                const Icon = tool.icon;
-                return (
-                  <Link
-                    key={tool.id}
-                    to={tool.to}
-                    className="group flex items-center justify-between gap-4 rounded-xl border border-border-neutral bg-bg-surface p-4 shadow-subtle transition-colors hover:border-border-strong hover:bg-bg-subtle/40 sm:p-5"
-                  >
-                    <div className="flex min-w-0 items-start gap-3.5">
-                      <span
-                        className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${tool.tintClass}`}
-                      >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="font-serif-heading text-lg font-medium text-text-primary group-hover:text-accent">
-                          {tool.title}
-                        </h3>
-                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-text-secondary sm:text-sm">
-                          {tool.description}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                );
-              })}
-            </div>
+            <ToolsDirectoryCard tools={TOOLS_CATALOG} />
           </section>
 
           {/* 04 Recently Viewed (from localStorage) */}
