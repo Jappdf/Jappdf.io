@@ -124,8 +124,6 @@ export function HomePage() {
     navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
   };
 
-  const totalPublishedCount = subjects.reduce((sum, s) => sum + s.published_count, 0);
-
   return (
     <div className="space-y-11">
       {/* Unboxed Airy 2-Column Editorial Hero */}
@@ -207,34 +205,11 @@ export function HomePage() {
                   <span className="font-mono text-[11px] text-text-muted">Public Access</span>
                 </div>
 
-                {/* Live DB Counts */}
-                <div className="grid grid-cols-2 divide-x divide-border-neutral border-b border-border-neutral">
-                  <Link
-                    to="/library"
-                    className="group p-5 transition-colors hover:bg-bg-subtle/50"
-                  >
-                    <p className="text-xs font-medium text-text-muted">Active Subjects</p>
-                    <p className="mt-1 font-serif-heading text-3xl font-semibold text-text-primary group-hover:text-accent">
-                      {loading ? '—' : subjects.length}
-                    </p>
-                  </Link>
-
-                  <Link
-                    to="/recent"
-                    className="group p-5 transition-colors hover:bg-bg-subtle/50"
-                  >
-                    <p className="text-xs font-medium text-text-muted">Published PDFs</p>
-                    <p className="mt-1 font-serif-heading text-3xl font-semibold text-text-primary group-hover:text-accent">
-                      {loading ? '—' : totalPublishedCount}
-                    </p>
-                  </Link>
-                </div>
-
                 {/* Study Formats */}
                 <div className="divide-y divide-border-neutral">
                   <Link
                     to="/search?q=notes"
-                    className="group flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-bg-subtle/50"
+                    className="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-bg-subtle/50"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">

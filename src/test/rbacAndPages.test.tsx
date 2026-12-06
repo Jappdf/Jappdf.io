@@ -81,6 +81,10 @@ describe('Role-based access control & Student Portal pages', () => {
       'href',
       '/#browse-subjects'
     );
+    expect(screen.getByText('Library Overview')).toBeInTheDocument();
+    expect(screen.getByText('Previous Sem Answers')).toBeInTheDocument();
+    expect(screen.queryByText('Active Subjects')).not.toBeInTheDocument();
+    expect(screen.queryByText('Published PDFs')).not.toBeInTheDocument();
     expect(screen.queryByText(/Upload once\. Publish once\./i)).not.toBeInTheDocument();
     expect(screen.getByText(/How to Use jappdf/i)).toBeInTheDocument();
   });
