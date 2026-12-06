@@ -52,7 +52,6 @@ export function slugify(input: string): string {
 export const MATERIAL_CATEGORY_OPTIONS = [
   { value: 'notes', label: 'Notes' },
   { value: 'answers', label: 'Exam Answers' },
-  { value: 'prev_answers', label: 'Previous Sem Answers' },
 ] as const;
 
 const CATEGORY_LABELS: Record<string, string> = {

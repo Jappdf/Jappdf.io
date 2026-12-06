@@ -84,7 +84,7 @@ export function SearchPage() {
           Search Library
         </h1>
         <p className="mt-1.5 text-sm text-text-secondary sm:text-base">
-          Search published materials by title, subject, or category (Notes / Exam Answers / Previous Sem Answers).
+          Search published materials by title, subject, or category (Notes / Exam Answers).
         </p>
       </div>
 
@@ -95,7 +95,7 @@ export function SearchPage() {
             onChange={setInputValue}
             onSubmit={handleSubmit}
             autoFocus
-            placeholder="e.g. Linear Algebra, Notes, Exam Answers, Previous Sem..."
+            placeholder="e.g. Linear Algebra, Notes, Exam Answers..."
           />
         </div>
 
@@ -135,7 +135,7 @@ export function SearchPage() {
       ) : !hasSearched || !urlQuery.trim() ? (
         <EmptyState
           title="Enter a search term"
-          description="Type a document title, subject name, or category such as Notes, Exam Answers, or Previous Sem Answers."
+          description="Type a document title, subject name, or category such as Notes or Exam Answers."
           icon={<Search className="h-5 w-5" aria-hidden="true" />}
         />
       ) : results.length === 0 ? (

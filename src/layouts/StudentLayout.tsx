@@ -100,7 +100,8 @@ export function StudentLayout() {
                 to="/library"
                 className={({ isActive }) =>
                   `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
-                    isActive || pathname.startsWith('/library/')
+                    isActive ||
+                    ongoingSubjects.some((s) => pathname === `/library/${s.slug}`)
                       ? 'bg-nav-active-bg'
                       : 'hover:bg-bg-hover'
                   }`
@@ -166,7 +167,7 @@ export function StudentLayout() {
             </div>
             <SidebarSubjectDropdown
               subjects={ongoingSubjects}
-              isSubjectRoute={pathname.startsWith('/library/')}
+              isSubjectRoute={ongoingSubjects.some((s) => pathname === `/library/${s.slug}`)}
               isExpanded={subjectsExpanded}
               onToggle={() => setSubjectsExpanded((prev) => !prev)}
               onNavigate={closeMobile}

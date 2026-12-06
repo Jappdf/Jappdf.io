@@ -1,14 +1,10 @@
-import type { MaterialCategory } from '../types/database';
-
-export type CategoryFilter = MaterialCategory;
+export type CategoryFilter = 'notes' | 'answers';
 
 interface CategoryTabsProps {
   active: CategoryFilter;
   onChange: (category: CategoryFilter) => void;
   notesCount: number;
   answersCount: number;
-  prevAnswersCount?: number;
-  showPrevAnswers?: boolean;
 }
 
 export function CategoryTabs({
@@ -16,15 +12,10 @@ export function CategoryTabs({
   onChange,
   notesCount,
   answersCount,
-  prevAnswersCount = 0,
-  showPrevAnswers = false,
 }: CategoryTabsProps) {
   const tabs: { id: CategoryFilter; label: string; count: number }[] = [
     { id: 'notes', label: 'Notes', count: notesCount },
     { id: 'answers', label: 'Exam Answers', count: answersCount },
-    ...(showPrevAnswers
-      ? [{ id: 'prev_answers' as const, label: 'Previous Sem Answers', count: prevAnswersCount }]
-      : []),
   ];
 
   return (
@@ -43,7 +34,7 @@ export function CategoryTabs({
             aria-selected={selected}
             aria-label={`${tab.label} (${tab.count})`}
             onClick={() => onChange(tab.id)}
-            className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
               selected
                 ? 'bg-bg-surface text-text-primary shadow-subtle'
                 : 'text-text-secondary hover:text-text-primary'

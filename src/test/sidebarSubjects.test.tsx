@@ -165,7 +165,7 @@ describe('Sidebar Single Subjects Dropdown', () => {
     expect(screen.queryByRole('link', { name: /IoT Programming/i })).not.toBeInTheDocument();
   });
 
-  it('hides Previous Sem Answers tab on ongoing subjects and shows it on previous semester subjects', async () => {
+  it('renders only Notes and Exam Answers tabs on both ongoing and previous semester subjects', async () => {
     const view1 = render(
       <MemoryRouter initialEntries={['/library/iot-programming?tab=answers']}>
         <Routes>
@@ -176,11 +176,10 @@ describe('Sidebar Single Subjects Dropdown', () => {
 
     expect(await screen.findByText('End Sem Solutions 2025')).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Previous Sem Answers/i })).not.toBeInTheDocument();
-    expect(screen.queryByText('Spring 2024 End Sem Answers')).not.toBeInTheDocument();
     view1.unmount();
 
     render(
-      <MemoryRouter initialEntries={['/library/cloud-data-analytics?tab=prev_answers']}>
+      <MemoryRouter initialEntries={['/library/cloud-data-analytics']}>
         <Routes>
           <Route path="/library/:slug" element={<SubjectPage />} />
         </Routes>
@@ -188,7 +187,8 @@ describe('Sidebar Single Subjects Dropdown', () => {
     );
 
     expect(await screen.findByText('Spring 2024 End Sem Answers')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Previous Sem Answers/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Exam Answers \(1\)/i })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Previous Sem Answers/i })).not.toBeInTheDocument();
   });
 
   it('renders Browse Library as a direct link in sidebar and splits Ongoing vs Previous Semester Answers on LibraryPage', async () => {

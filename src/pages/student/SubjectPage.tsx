@@ -15,7 +15,7 @@ import { fetchSubjectWithMaterials } from '../../services/publicLibrary';
 import type { MaterialWithSubject, Subject } from '../../types/database';
 
 function parseRequestedTab(param: string | null): CategoryFilter | null {
-  if (param === 'notes' || param === 'answers' || param === 'prev_answers') return param;
+  if (param === 'notes' || param === 'answers') return param;
   return null;
 }
 
@@ -41,24 +41,14 @@ export function SubjectPage() {
       setSubject(result.subject);
       setMaterials(result.materials);
 
-      const isPreviousSubject = result.subject?.semester_type === 'previous';
-
-      // Only honor ?tab=prev_answers on Previous Semester subjects; ongoing subjects show Notes & Exam Answers
-      if (requestedTab && (requestedTab !== 'prev_answers' || isPreviousSubject)) {
+      if (requestedTab) {
         setActiveTab(requestedTab);
       } else {
         const hasNotes = result.materials.some((m) => m.category === 'notes');
-        const hasAnswers = result.materials.some((m) => m.category === 'answers');
-        const hasPrevAnswers = result.materials.some((m) => m.category === 'prev_answers');
-        if (hasNotes) {
-          setActiveTab('notes');
-        } else if (hasAnswers) {
-          setActiveTab('answers');
-        } else if (isPreviousSubject && hasPrevAnswers) {
-          setActiveTab('prev_answers');
-        } else {
-          setActiveTab('notes');
-        }
+        const hasAnswers = result.materials.some(
+          (m) => m.category === 'answers' || m.category === 'prev_answers'
+        );
+        setActiveTab(!hasNotes && hasAnswers ? 'answers' : 'notes');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load subject materials.');
@@ -72,31 +62,21 @@ export function SubjectPage() {
   }, [slug]);
 
   useEffect(() => {
-    if (!requestedTab) return;
-    if (requestedTab === 'prev_answers' && subject?.semester_type !== 'previous') {
-      return;
+    if (requestedTab) {
+      setActiveTab(requestedTab);
     }
-    setActiveTab(requestedTab);
-  }, [requestedTab, subject?.semester_type]);
+  }, [requestedTab]);
 
   const notesMaterials = useMemo(
     () => materials.filter((item) => item.category === 'notes'),
     [materials]
   );
   const answersMaterials = useMemo(
-    () => materials.filter((item) => item.category === 'answers'),
-    [materials]
-  );
-  const prevAnswersMaterials = useMemo(
-    () => materials.filter((item) => item.category === 'prev_answers'),
+    () => materials.filter((item) => item.category === 'answers' || item.category === 'prev_answers'),
     [materials]
   );
 
-  const displayedMaterials = useMemo(() => {
-    if (activeTab === 'notes') return notesMaterials;
-    if (activeTab === 'answers') return answersMaterials;
-    return prevAnswersMaterials;
-  }, [activeTab, notesMaterials, answersMaterials, prevAnswersMaterials]);
+  const displayedMaterials = activeTab === 'notes' ? notesMaterials : answersMaterials;
 
   return (
     <div className="space-y-6">
@@ -155,8 +135,6 @@ export function SubjectPage() {
               onChange={setActiveTab}
               notesCount={notesMaterials.length}
               answersCount={answersMaterials.length}
-              prevAnswersCount={prevAnswersMaterials.length}
-              showPrevAnswers={subject.semester_type === 'previous'}
             />
             <p className="text-xs text-text-muted">
               Showing {displayedMaterials.length}{' '}
