@@ -135,7 +135,7 @@ export function ImageToPdfPage() {
             <span>All Tools</span>
           </Link>
           <h1 className="font-serif-heading text-3xl font-semibold text-text-primary">
-            Image to PDF &amp; Compressor
+            Images to PDF
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
             Combine photos or screenshots into a single compact PDF right in your browser.

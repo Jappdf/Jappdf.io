@@ -344,7 +344,7 @@ export function HomePage() {
             <SectionHeader
               index="03"
               title="Student Tools"
-              subtitle="Edit photos, convert images, merge, or compress PDFs directly in your browser."
+              subtitle="Convert, edit, merge, and compress images, PDFs, and Word files directly in your browser."
               actionTo="/tools"
               actionLabel="All tools"
             />

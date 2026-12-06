@@ -1,22 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import JSZip from 'jszip';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   compressPdfFile,
   mergePdfFiles,
+  packageImagesAsZip,
   saveEditedPdfPages,
 } from '../lib/pdfTools';
+import {
+  compressWordDocx,
+  convertPdfToWord,
+  convertWordToPdf,
+  validateDocxFile,
+} from '../lib/wordTools';
 import { ThemeProvider } from '../context/ThemeContext';
 import { SidebarProvider } from '../context/SidebarContext';
 import { StudentLayout } from '../layouts/StudentLayout';
 import { ToolsPage } from '../pages/tools/ToolsPage';
 import { ImageToPdfPage } from '../pages/tools/ImageToPdfPage';
 import { PdfCompressorPage } from '../pages/tools/PdfCompressorPage';
+import { WordToPdfPage } from '../pages/tools/WordToPdfPage';
 
 describe('Student Tools Suite', () => {
-  it('displays grouped Images & PDF tool accordions in sidebar and numbered directory on ToolsPage', () => {
+  it('displays grouped Images, PDF, and Word tool accordions in sidebar and 10 tools on ToolsPage', () => {
     const layoutView = render(
       <MemoryRouter>
         <ThemeProvider>
@@ -30,46 +39,39 @@ describe('Student Tools Suite', () => {
     expect(screen.getAllByText('Tools').length).toBeGreaterThanOrEqual(1);
     const imagesGroupBtns = screen.getAllByRole('button', { name: /Images\s*3/i });
     const pdfGroupBtns = screen.getAllByRole('button', { name: /PDF\s*4/i });
+    const wordGroupBtns = screen.getAllByRole('button', { name: /Word\s*3/i });
     expect(imagesGroupBtns[0]).toHaveAttribute('aria-expanded', 'false');
     expect(pdfGroupBtns[0]).toHaveAttribute('aria-expanded', 'false');
+    expect(wordGroupBtns[0]).toHaveAttribute('aria-expanded', 'false');
 
-    // Expand both sidebar tool categories simultaneously
+    // Expand all three sidebar tool categories simultaneously
     fireEvent.click(imagesGroupBtns[0]);
     fireEvent.click(pdfGroupBtns[0]);
+    fireEvent.click(wordGroupBtns[0]);
 
     expect(imagesGroupBtns[0]).toHaveAttribute('aria-expanded', 'true');
     expect(pdfGroupBtns[0]).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getAllByRole('link', { name: 'Photo Editor' })[0]).toHaveAttribute(
-      'href',
-      '/tools/photo-editor'
-    );
-    expect(screen.getAllByRole('link', { name: 'Image Compressor' })[0]).toHaveAttribute(
-      'href',
-      '/tools/image-compressor'
-    );
-    expect(screen.getAllByRole('link', { name: 'Image Converter' })[0]).toHaveAttribute(
-      'href',
-      '/tools/image-converter'
-    );
-    expect(screen.getAllByRole('link', { name: 'Merge PDF' })[0]).toHaveAttribute(
-      'href',
-      '/tools/merge-pdf'
-    );
-    expect(screen.getAllByRole('link', { name: 'PDF Editor' })[0]).toHaveAttribute(
-      'href',
-      '/tools/pdf-editor'
-    );
-    expect(screen.getAllByRole('link', { name: 'Compress PDF' })[0]).toHaveAttribute(
-      'href',
-      '/tools/pdf-compressor'
-    );
-    expect(screen.getAllByRole('link', { name: 'Image to PDF' })[0]).toHaveAttribute(
-      'href',
-      '/tools/image-to-pdf'
-    );
+    expect(wordGroupBtns[0]).toHaveAttribute('aria-expanded', 'true');
+
+    const expectedLinks: [string, string][] = [
+      ['Images to PDF', '/tools/image-to-pdf'],
+      ['Image Compressor', '/tools/image-compressor'],
+      ['Images Editor', '/tools/photo-editor'],
+      ['PDF to Images', '/tools/pdf-to-images'],
+      ['PDF Merger', '/tools/merge-pdf'],
+      ['PDF Compress', '/tools/pdf-compressor'],
+      ['PDF Editor', '/tools/pdf-editor'],
+      ['Word to PDF', '/tools/word-to-pdf'],
+      ['PDF to Word', '/tools/pdf-to-word'],
+      ['Word Compressor', '/tools/word-compressor'],
+    ];
+
+    for (const [label, href] of expectedLinks) {
+      expect(screen.getAllByRole('link', { name: label })[0]).toHaveAttribute('href', href);
+    }
     layoutView.unmount();
 
-    // ToolsPage displays numbered tools & filters by category
+    // ToolsPage displays all 10 numbered tools & filters by category
     render(
       <MemoryRouter initialEntries={['/tools']}>
         <ToolsPage />
@@ -77,43 +79,76 @@ describe('Student Tools Suite', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Student Tools' })).toBeInTheDocument();
-    expect(screen.getAllByText('Photo Editor').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Merge PDF').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('tab', { name: /All Tools\s*10/i })).toBeInTheDocument();
+    expect(screen.getAllByText('Images Editor').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('PDF Merger').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Word to PDF').length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole('tab', { name: /Images/i }));
-    expect(screen.queryByRole('heading', { name: 'Merge PDF' })).not.toBeInTheDocument();
-    expect(screen.getAllByText('Image Converter').length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getByRole('tab', { name: /Word\s*3/i }));
+    expect(screen.queryByRole('heading', { name: 'PDF Merger' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('PDF to Word').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Word Compressor').length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Images\s*3/i }));
+    expect(screen.queryByRole('heading', { name: 'Word to PDF' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Images to PDF').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('rejects invalid non-image files on ImageToPdfPage and invalid PDFs on PdfCompressorPage', async () => {
-    vi.stubGlobal('URL', {
-      createObjectURL: vi.fn(() => 'blob:mock'),
-      revokeObjectURL: vi.fn(),
-    });
+  it('rejects invalid files on ImageToPdfPage, PdfCompressorPage, and WordToPdfPage', async () => {
+    const prevCreate = URL.createObjectURL;
+    const prevRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:mock');
+    URL.revokeObjectURL = vi.fn();
 
-    const imgView = render(
-      <MemoryRouter>
-        <ImageToPdfPage />
-      </MemoryRouter>
-    );
-    const imgInput = imgView.container.querySelector('input[type="file"]') as HTMLInputElement;
-    const badFile = new File(['hello'], 'not-an-image.txt', { type: 'text/plain' });
-    fireEvent.change(imgInput, { target: { files: [badFile] } });
-    expect(
-      await screen.findByText(/is not a supported image file/i)
-    ).toBeInTheDocument();
-    imgView.unmount();
+    try {
+      const imgView = render(
+        <MemoryRouter>
+          <ImageToPdfPage />
+        </MemoryRouter>
+      );
+      const imgInput = imgView.container.querySelector('input[type="file"]') as HTMLInputElement;
+      const badFile = new File(['hello'], 'not-an-image.txt', { type: 'text/plain' });
+      fireEvent.change(imgInput, { target: { files: [badFile] } });
+      expect(
+        await screen.findByText(/is not a supported image file/i)
+      ).toBeInTheDocument();
+      imgView.unmount();
 
-    const pdfView = render(
-      <MemoryRouter>
-        <PdfCompressorPage />
-      </MemoryRouter>
-    );
-    const pdfInput = pdfView.container.querySelector('input[type="file"]') as HTMLInputElement;
-    const fakePdf = new File(['<html>fake</html>'], 'fake.pdf', { type: 'application/pdf' });
-    fireEvent.change(pdfInput, { target: { files: [fakePdf] } });
-    expect(await screen.findByText(/missing %PDF- signature/i)).toBeInTheDocument();
-    pdfView.unmount();
+      const pdfView = render(
+        <MemoryRouter>
+          <PdfCompressorPage />
+        </MemoryRouter>
+      );
+      const pdfInput = pdfView.container.querySelector('input[type="file"]') as HTMLInputElement;
+      const fakePdf = new File(['<html>fake</html>'], 'fake.pdf', { type: 'application/pdf' });
+      fireEvent.change(pdfInput, { target: { files: [fakePdf] } });
+      expect(await screen.findByText(/missing %PDF- signature/i)).toBeInTheDocument();
+      pdfView.unmount();
+
+      const wordView = render(
+        <MemoryRouter>
+          <WordToPdfPage />
+        </MemoryRouter>
+      );
+      const wordInput = wordView.container.querySelector('input[type="file"]') as HTMLInputElement;
+      const fakeDocx = new File(['not a zip'], 'broken.docx', {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
+      fireEvent.change(wordInput, { target: { files: [fakeDocx] } });
+      expect(
+        await screen.findByText(/does not have a valid DOCX archive signature/i)
+      ).toBeInTheDocument();
+      wordView.unmount();
+
+      const wrongExt = await validateDocxFile(
+        new File(['hello'], 'legacy.doc', { type: 'application/msword' })
+      );
+      expect(wrongExt.valid).toBe(false);
+      expect(wrongExt.error).toMatch(/Save legacy \.doc files as \.docx first/i);
+    } finally {
+      URL.createObjectURL = prevCreate;
+      URL.revokeObjectURL = prevRevoke;
+    }
   });
 
   it('compresses uncompressed PDF streams losslessly while preserving selectable vector text', async () => {
@@ -185,5 +220,69 @@ describe('Student Tools Suite', () => {
     const editedDoc = await PDFDocument.load(editedRes.pdfBytes);
     expect(editedDoc.getPageCount()).toBe(1);
     expect(editedDoc.getPage(0).getRotation().angle).toBe(90);
+  });
+
+  it('converts PDF -> Word -> PDF, compresses DOCX safely, and zips rendered page images', async () => {
+    const sourcePdf = await PDFDocument.create();
+    const bold = await sourcePdf.embedFont(StandardFonts.HelveticaBold);
+    const regular = await sourcePdf.embedFont(StandardFonts.Helvetica);
+
+    const p1 = sourcePdf.addPage([600, 800]);
+    p1.drawText('Operating Systems Summary', { x: 50, y: 740, size: 20, font: bold });
+    p1.drawText('Deadlock requires mutual exclusion, hold and wait, no preemption, and circular wait.', {
+      x: 50,
+      y: 700,
+      size: 11,
+      font: regular,
+    });
+
+    const p2 = sourcePdf.addPage([600, 800]);
+    p2.drawText('Virtual Memory Paging enables non-contiguous physical allocation.', {
+      x: 50,
+      y: 740,
+      size: 12,
+      font: regular,
+    });
+
+    const pdfFile = new File([(await sourcePdf.save()).slice()], 'os-summary.pdf', {
+      type: 'application/pdf',
+    });
+
+    // 1. PDF -> Word (.docx)
+    const docxResult = await convertPdfToWord(pdfFile);
+    expect(docxResult.pageCount).toBe(2);
+    expect(docxResult.textPages).toBe(2);
+    expect(docxResult.outputSize).toBeGreaterThan(1000);
+
+    const docxFile = new File([docxResult.docxBytes.slice()], 'os-summary.docx', {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    expect((await validateDocxFile(docxFile)).valid).toBe(true);
+
+    // 2. Compress Word (.docx)
+    const compressedDocx = await compressWordDocx(docxFile, {
+      quality: 0.74,
+      maxImageDim: 1600,
+    });
+    expect(compressedDocx.totalImages).toBe(0);
+    expect(compressedDocx.docxBytes.byteLength).toBeGreaterThan(500);
+
+    // 3. Word -> PDF
+    const backToPdf = await convertWordToPdf(docxFile, { pageSize: 'a4' });
+    expect(backToPdf.pageCount).toBeGreaterThanOrEqual(1);
+    expect(backToPdf.previewText).toContain('Operating Systems Summary');
+    expect(backToPdf.previewText).toContain('Virtual Memory Paging');
+
+    const roundtripPdf = await PDFDocument.load(backToPdf.pdfBytes);
+    expect(roundtripPdf.getPageCount()).toBe(backToPdf.pageCount);
+
+    // 4. ZIP bundler for PDF to Images
+    const zipBytes = await packageImagesAsZip([
+      { filename: 'os-summary-page-01.png', bytes: new Uint8Array([137, 80, 78, 71]) },
+      { filename: 'os-summary-page-02.png', bytes: new Uint8Array([137, 80, 78, 71]) },
+    ]);
+    const loadedZip = await JSZip.loadAsync(zipBytes);
+    expect(loadedZip.file('os-summary-page-01.png')).not.toBeNull();
+    expect(loadedZip.file('os-summary-page-02.png')).not.toBeNull();
   });
 });

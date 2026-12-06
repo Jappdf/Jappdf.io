@@ -1,17 +1,20 @@
 import {
+  FileArchive,
   FileDown,
+  FileImage,
   FilePenLine,
   Files,
+  FileSpreadsheet,
   FileText,
+  FileType,
   Image,
   ImagePlus,
   Minimize2,
   Paintbrush,
-  RefreshCw,
   type LucideIcon,
 } from 'lucide-react';
 
-export type ToolCategoryId = 'images' | 'pdf';
+export type ToolCategoryId = 'images' | 'pdf' | 'word';
 
 export interface ToolCategoryMeta {
   id: ToolCategoryId;
@@ -32,40 +35,46 @@ export interface ToolCatalogEntry {
   tag: string;
 }
 
+const IMAGES_TINT =
+  'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/25';
+const PDF_TINT =
+  'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25';
+const WORD_TINT =
+  'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25';
+
 export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
   {
     id: 'images',
     label: 'Images',
     icon: Image,
-    tintClass:
-      'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
+    tintClass: IMAGES_TINT,
   },
   {
     id: 'pdf',
     label: 'PDF',
     icon: FileText,
-    tintClass:
-      'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25',
+    tintClass: PDF_TINT,
+  },
+  {
+    id: 'word',
+    label: 'Word',
+    icon: FileType,
+    tintClass: WORD_TINT,
   },
 ];
 
-const IMAGES_TINT =
-  'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/25';
-const PDF_TINT =
-  'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25';
-
 export const TOOLS_CATALOG: ToolCatalogEntry[] = [
   {
-    id: 'photo-editor',
+    id: 'image-to-pdf',
     category: 'images',
-    title: 'Photo Editor',
-    shortTitle: 'Photo Editor',
+    title: 'Images to PDF',
+    shortTitle: 'Images to PDF',
     description:
-      'Crop borders, rotate, adjust brightness/contrast, or apply crisp document scan enhancement.',
-    to: '/tools/photo-editor',
-    icon: Paintbrush,
+      'Combine PNG, JPG, or WEBP photos of handwritten notes into one clean, compact PDF.',
+    to: '/tools/image-to-pdf',
+    icon: ImagePlus,
     tintClass: IMAGES_TINT,
-    tag: 'Crop · Rotate · Scan filter',
+    tag: 'Images → PDF',
   },
   {
     id: 'image-compressor',
@@ -80,28 +89,52 @@ export const TOOLS_CATALOG: ToolCatalogEntry[] = [
     tag: 'Smaller photos',
   },
   {
-    id: 'image-converter',
+    id: 'photo-editor',
     category: 'images',
-    title: 'Image Converter',
-    shortTitle: 'Image Converter',
+    title: 'Images Editor',
+    shortTitle: 'Images Editor',
     description:
-      'Convert single or batch images between PNG, JPG, and WEBP right inside your browser.',
-    to: '/tools/image-converter',
-    icon: RefreshCw,
+      'Crop borders, rotate sideways captures, adjust brightness/contrast, or apply scan filters.',
+    to: '/tools/photo-editor',
+    icon: Paintbrush,
     tintClass: IMAGES_TINT,
-    tag: 'PNG · JPG · WEBP',
+    tag: 'Crop · Rotate · Filter',
+  },
+  {
+    id: 'pdf-to-images',
+    category: 'pdf',
+    title: 'PDF to Images',
+    shortTitle: 'PDF to Images',
+    description:
+      'Render every PDF page into sharp PNG or JPG images and download individually or as a ZIP.',
+    to: '/tools/pdf-to-images',
+    icon: FileImage,
+    tintClass: PDF_TINT,
+    tag: 'PDF → PNG / JPG',
   },
   {
     id: 'merge-pdf',
     category: 'pdf',
-    title: 'Merge PDF',
-    shortTitle: 'Merge PDF',
+    title: 'PDF Merger',
+    shortTitle: 'PDF Merger',
     description:
-      'Combine multiple PDF lecture notes or answer scripts in your chosen order into one PDF.',
+      'Combine multiple PDF lecture notes or answer scripts in your exact order into one PDF.',
     to: '/tools/merge-pdf',
     icon: Files,
     tintClass: PDF_TINT,
     tag: 'Combine PDFs',
+  },
+  {
+    id: 'pdf-compressor',
+    category: 'pdf',
+    title: 'PDF Compress',
+    shortTitle: 'PDF Compress',
+    description:
+      'Shrink large PDFs while preserving vector text sharpness, selectable fonts, and clarity.',
+    to: '/tools/pdf-compressor',
+    icon: FileDown,
+    tintClass: PDF_TINT,
+    tag: 'Keep text sharp',
   },
   {
     id: 'pdf-editor',
@@ -116,28 +149,40 @@ export const TOOLS_CATALOG: ToolCatalogEntry[] = [
     tag: 'Rotate · Reorder · Delete',
   },
   {
-    id: 'pdf-compressor',
-    category: 'pdf',
-    title: 'Compress PDF',
-    shortTitle: 'Compress PDF',
+    id: 'word-to-pdf',
+    category: 'word',
+    title: 'Word to PDF',
+    shortTitle: 'Word to PDF',
     description:
-      'Shrink large PDFs while preserving vector text sharpness, selectable fonts, and clarity.',
-    to: '/tools/pdf-compressor',
-    icon: FileDown,
-    tintClass: PDF_TINT,
-    tag: 'Keep text sharp',
+      'Convert Microsoft Word (.docx) notes, reports, and assignments into crisp vector PDFs.',
+    to: '/tools/word-to-pdf',
+    icon: FileType,
+    tintClass: WORD_TINT,
+    tag: 'DOCX → PDF',
   },
   {
-    id: 'image-to-pdf',
-    category: 'pdf',
-    title: 'Image to PDF & Compressor',
-    shortTitle: 'Image to PDF',
+    id: 'pdf-to-word',
+    category: 'word',
+    title: 'PDF to Word',
+    shortTitle: 'PDF to Word',
     description:
-      'Combine PNG, JPG, or WEBP photos of handwritten notes into one clean, compressed PDF.',
-    to: '/tools/image-to-pdf',
-    icon: ImagePlus,
-    tintClass: PDF_TINT,
-    tag: 'Images → PDF',
+      'Extract PDF headings and paragraphs into an editable Word (.docx) document in your browser.',
+    to: '/tools/pdf-to-word',
+    icon: FileSpreadsheet,
+    tintClass: WORD_TINT,
+    tag: 'PDF → DOCX',
+  },
+  {
+    id: 'word-compressor',
+    category: 'word',
+    title: 'Word Compressor',
+    shortTitle: 'Word Compressor',
+    description:
+      'Optimize embedded photos inside Word (.docx) files while keeping all text and layout lossless.',
+    to: '/tools/word-compressor',
+    icon: FileArchive,
+    tintClass: WORD_TINT,
+    tag: 'Shrink DOCX',
   },
 ];
 
@@ -146,5 +191,12 @@ export function getToolsByCategory(category: ToolCategoryId): ToolCatalogEntry[]
 }
 
 export function getToolCategoryLabel(category: ToolCategoryId): string {
-  return category === 'images' ? 'Images' : 'PDF';
+  switch (category) {
+    case 'images':
+      return 'Images';
+    case 'pdf':
+      return 'PDF';
+    case 'word':
+      return 'Word';
+  }
 }

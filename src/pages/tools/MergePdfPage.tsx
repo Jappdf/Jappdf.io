@@ -113,7 +113,7 @@ export function MergePdfPage() {
             <span>All Tools</span>
           </Link>
           <h1 className="font-serif-heading text-3xl font-semibold text-text-primary">
-            Merge PDF
+            PDF Merger
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
             Combine multiple PDF files in exact sequence while keeping original text and quality intact.

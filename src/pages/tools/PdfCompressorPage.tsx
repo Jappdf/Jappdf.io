@@ -106,7 +106,7 @@ export function PdfCompressorPage() {
             <span>All Tools</span>
           </Link>
           <h1 className="font-serif-heading text-3xl font-semibold text-text-primary">
-            PDF Size Compressor
+            PDF Compress
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
             Shrink heavy PDFs locally on your device while keeping vector text, links, and diagrams sharp.

@@ -35,7 +35,7 @@ export function StudentLayout() {
   const [subjectsExpanded, setSubjectsExpanded] = useState(false);
   const [expandedToolGroups, setExpandedToolGroups] = useState<
     Record<ToolCategoryId, boolean>
-  >({ images: false, pdf: false });
+  >({ images: false, pdf: false, word: false });
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(() => {
     try {

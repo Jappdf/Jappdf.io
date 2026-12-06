@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import {
   decodePDFRawStream,
   degrees,
@@ -46,6 +47,17 @@ export interface PdfPageThumbnail {
   width: number;
   height: number;
   previewUrl: string | null;
+}
+
+export interface RenderedPdfImagePage {
+  pageNumber: number;
+  filename: string;
+  mimeType: 'image/png' | 'image/jpeg';
+  width: number;
+  height: number;
+  size: number;
+  bytes: Uint8Array;
+  previewUrl: string;
 }
 
 export async function convertImagesToPdf(
@@ -833,6 +845,89 @@ export async function saveEditedPdfPages(
     pageCount: outDoc.getPageCount(),
     preservedVectors: true,
   };
+}
+
+export async function convertPdfToImages(
+  file: File,
+  options: {
+    format: 'image/png' | 'image/jpeg';
+    scale: number;
+    quality: number;
+  },
+  onProgress?: (current: number, total: number) => void
+): Promise<RenderedPdfImagePage[]> {
+  const check = await validatePdfFile(file);
+  if (!check.valid) {
+    throw new Error(check.error ?? 'Invalid PDF file.');
+  }
+
+  const inputBytes = new Uint8Array(await file.arrayBuffer());
+  const pdfjs = ensurePdfWorkerConfigured();
+  let loadingTask: PDFDocumentLoadingTask | null = null;
+  let doc: PDFDocumentProxy | null = null;
+  const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
+  const ext = options.format === 'image/png' ? 'png' : 'jpg';
+
+  try {
+    loadingTask = pdfjs.getDocument({ data: inputBytes.slice() });
+    doc = await loadingTask.promise;
+    const total = doc.numPages;
+    const outputs: RenderedPdfImagePage[] = [];
+
+    for (let pageNum = 1; pageNum <= total; pageNum += 1) {
+      onProgress?.(pageNum, total);
+      const page = await doc.getPage(pageNum);
+      const viewport = page.getViewport({ scale: options.scale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Canvas 2D context is unavailable.');
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+      const bytes = await canvasToEncodedBytes(canvas, options.format, options.quality);
+      const padded = String(pageNum).padStart(2, '0');
+      const previewBlob = new Blob([bytes.slice()], { type: options.format });
+
+      outputs.push({
+        pageNumber: pageNum,
+        filename: `${baseName}-page-${padded}.${ext}`,
+        mimeType: options.format,
+        width: canvas.width,
+        height: canvas.height,
+        size: bytes.byteLength,
+        bytes,
+        previewUrl: URL.createObjectURL(previewBlob),
+      });
+
+      canvas.width = 0;
+      canvas.height = 0;
+      page.cleanup();
+    }
+
+    return outputs;
+  } finally {
+    await doc?.cleanup().catch(() => undefined);
+    await loadingTask?.destroy().catch(() => undefined);
+  }
+}
+
+export async function packageImagesAsZip(
+  images: Pick<RenderedPdfImagePage, 'filename' | 'bytes'>[]
+): Promise<Uint8Array> {
+  const zip = new JSZip();
+  for (const item of images) {
+    zip.file(item.filename, item.bytes, { compression: 'STORE' });
+  }
+  return await zip.generateAsync({ type: 'uint8array' });
 }
 
 export function triggerBlobDownload(bytes: Uint8Array, filename: string): void {

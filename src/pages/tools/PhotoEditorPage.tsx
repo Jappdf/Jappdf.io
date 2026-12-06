@@ -165,7 +165,7 @@ export function PhotoEditorPage() {
             <span>All Tools</span>
           </Link>
           <h1 className="font-serif-heading text-3xl font-semibold text-text-primary">
-            Photo Editor
+            Images Editor
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
             Crop edges, rotate sideways captures, adjust tone, and enhance whiteboard or notebook photos.

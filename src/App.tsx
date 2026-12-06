@@ -28,11 +28,6 @@ const ImageCompressorPage = lazy(() =>
     default: m.ImageCompressorPage,
   }))
 );
-const ImageConverterPage = lazy(() =>
-  import('./pages/tools/ImageConverterPage').then((m) => ({
-    default: m.ImageConverterPage,
-  }))
-);
 const MergePdfPage = lazy(() =>
   import('./pages/tools/MergePdfPage').then((m) => ({ default: m.MergePdfPage }))
 );
@@ -44,6 +39,18 @@ const ImageToPdfPage = lazy(() =>
 );
 const PdfCompressorPage = lazy(() =>
   import('./pages/tools/PdfCompressorPage').then((m) => ({ default: m.PdfCompressorPage }))
+);
+const PdfToImagesPage = lazy(() =>
+  import('./pages/tools/PdfToImagesPage').then((m) => ({ default: m.PdfToImagesPage }))
+);
+const WordToPdfPage = lazy(() =>
+  import('./pages/tools/WordToPdfPage').then((m) => ({ default: m.WordToPdfPage }))
+);
+const PdfToWordPage = lazy(() =>
+  import('./pages/tools/PdfToWordPage').then((m) => ({ default: m.PdfToWordPage }))
+);
+const WordCompressorPage = lazy(() =>
+  import('./pages/tools/WordCompressorPage').then((m) => ({ default: m.WordCompressorPage }))
 );
 const AdminLoginPage = lazy(() =>
   import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
@@ -125,11 +132,14 @@ export function App() {
                   <Route path="/tools" element={<ToolsPage />} />
                   <Route path="/tools/photo-editor" element={<PhotoEditorPage />} />
                   <Route path="/tools/image-compressor" element={<ImageCompressorPage />} />
-                  <Route path="/tools/image-converter" element={<ImageConverterPage />} />
                   <Route path="/tools/merge-pdf" element={<MergePdfPage />} />
                   <Route path="/tools/pdf-editor" element={<PdfEditorPage />} />
                   <Route path="/tools/image-to-pdf" element={<ImageToPdfPage />} />
                   <Route path="/tools/pdf-compressor" element={<PdfCompressorPage />} />
+                  <Route path="/tools/pdf-to-images" element={<PdfToImagesPage />} />
+                  <Route path="/tools/word-to-pdf" element={<WordToPdfPage />} />
+                  <Route path="/tools/pdf-to-word" element={<PdfToWordPage />} />
+                  <Route path="/tools/word-compressor" element={<WordCompressorPage />} />
                 </Route>
 
                 {/* Built-in PDF Reader */}

@@ -14,7 +14,7 @@ export function ToolsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const catParam = searchParams.get('category');
   const activeCategory: CategoryFilter =
-    catParam === 'images' || catParam === 'pdf' ? catParam : 'all';
+    catParam === 'images' || catParam === 'pdf' || catParam === 'word' ? catParam : 'all';
 
   const filteredTools =
     activeCategory === 'all' ? TOOLS_CATALOG : getToolsByCategory(activeCategory);
@@ -39,8 +39,8 @@ export function ToolsPage() {
             Student Tools
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-text-secondary sm:text-base">
-            Fast PDF and image utilities built right into Jappdf so you can edit, convert, merge,
-            and compress study files locally without ads or uploads.
+            Fast image, PDF, and Word utilities built right into Jappdf so you can convert, edit,
+            merge, and compress study files locally without ads or uploads.
           </p>
         </div>
 
