@@ -89,7 +89,36 @@ export function StudentLayout() {
     if (collapsed) {
       return (
         <div className="space-y-3 border-t border-border-neutral pt-3">
-          <div className="space-y-1">
+          {subjects.length > 0 && (
+            <div className="space-y-1">
+              <NavLink
+                to="/library"
+                className={({ isActive }) =>
+                  `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
+                    isActive || pathname.startsWith('/library/')
+                      ? 'bg-nav-active-bg'
+                      : 'hover:bg-bg-hover'
+                  }`
+                }
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-md border border-accent/20 bg-accent-soft text-accent">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
+                >
+                  Subjects ({subjects.length})
+                </span>
+              </NavLink>
+            </div>
+          )}
+
+          <div
+            className={`space-y-1 ${
+              subjects.length > 0 ? 'border-t border-border-neutral pt-3' : ''
+            }`}
+          >
             {TOOLS_CATALOG.map((tool) => {
               const Icon = tool.icon;
               return (
@@ -117,37 +146,24 @@ export function StudentLayout() {
               );
             })}
           </div>
-
-          {subjects.length > 0 && (
-            <div className="space-y-1 border-t border-border-neutral pt-3">
-              <NavLink
-                to="/library"
-                className={({ isActive }) =>
-                  `group relative flex h-9 w-full items-center justify-center rounded-lg transition-colors ${
-                    isActive || pathname.startsWith('/library/')
-                      ? 'bg-nav-active-bg'
-                      : 'hover:bg-bg-hover'
-                  }`
-                }
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-md border border-accent/20 bg-accent-soft text-accent">
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                <span
-                  role="tooltip"
-                  className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
-                >
-                  Subjects ({subjects.length})
-                </span>
-              </NavLink>
-            </div>
-          )}
         </div>
       );
     }
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
+        {subjects.length > 0 && (
+          <div className="border-t border-border-neutral pt-3">
+            <SidebarSubjectDropdown
+              subjects={subjects}
+              isSubjectRoute={pathname.startsWith('/library/')}
+              isExpanded={subjectsExpanded}
+              onToggle={() => setSubjectsExpanded((prev) => !prev)}
+              onNavigate={closeMobile}
+            />
+          </div>
+        )}
+
         <div className="space-y-1.5 border-t border-border-neutral pt-3">
           <div className="flex items-center justify-between px-3">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
@@ -202,18 +218,6 @@ export function StudentLayout() {
             })}
           </div>
         </div>
-
-        {subjects.length > 0 && (
-          <div className="border-t border-border-neutral pt-3">
-            <SidebarSubjectDropdown
-              subjects={subjects}
-              isSubjectRoute={pathname.startsWith('/library/')}
-              isExpanded={subjectsExpanded}
-              onToggle={() => setSubjectsExpanded((prev) => !prev)}
-              onNavigate={closeMobile}
-            />
-          </div>
-        )}
       </div>
     );
   };

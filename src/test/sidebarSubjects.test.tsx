@@ -110,6 +110,12 @@ describe('Sidebar Single Subjects Dropdown', () => {
     );
 
     const subjectsButtons = await screen.findAllByRole('button', { name: /Subjects/i });
+    const toolsLabels = screen.getAllByText('Tools');
+    expect(
+      subjectsButtons[0].compareDocumentPosition(toolsLabels[0]) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
     expect(subjectsButtons[0]).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link', { name: /IoT Programming/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Cloud Data Analytics/i })).not.toBeInTheDocument();
