@@ -8,6 +8,7 @@ interface CategoryTabsProps {
   notesCount: number;
   answersCount: number;
   prevAnswersCount?: number;
+  showPrevAnswers?: boolean;
 }
 
 export function CategoryTabs({
@@ -16,11 +17,14 @@ export function CategoryTabs({
   notesCount,
   answersCount,
   prevAnswersCount = 0,
+  showPrevAnswers = false,
 }: CategoryTabsProps) {
   const tabs: { id: CategoryFilter; label: string; count: number }[] = [
     { id: 'notes', label: 'Notes', count: notesCount },
     { id: 'answers', label: 'Exam Answers', count: answersCount },
-    { id: 'prev_answers', label: 'Previous Sem Answers', count: prevAnswersCount },
+    ...(showPrevAnswers
+      ? [{ id: 'prev_answers' as const, label: 'Previous Sem Answers', count: prevAnswersCount }]
+      : []),
   ];
 
   return (

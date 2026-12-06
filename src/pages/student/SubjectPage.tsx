@@ -41,8 +41,10 @@ export function SubjectPage() {
       setSubject(result.subject);
       setMaterials(result.materials);
 
-      // Honor explicit query tab first, else pick first category containing published materials
-      if (requestedTab) {
+      const isPreviousSubject = result.subject?.semester_type === 'previous';
+
+      // Only honor ?tab=prev_answers on Previous Semester subjects; ongoing subjects show Notes & Exam Answers
+      if (requestedTab && (requestedTab !== 'prev_answers' || isPreviousSubject)) {
         setActiveTab(requestedTab);
       } else {
         const hasNotes = result.materials.some((m) => m.category === 'notes');
@@ -52,7 +54,7 @@ export function SubjectPage() {
           setActiveTab('notes');
         } else if (hasAnswers) {
           setActiveTab('answers');
-        } else if (hasPrevAnswers) {
+        } else if (isPreviousSubject && hasPrevAnswers) {
           setActiveTab('prev_answers');
         } else {
           setActiveTab('notes');
@@ -70,10 +72,12 @@ export function SubjectPage() {
   }, [slug]);
 
   useEffect(() => {
-    if (requestedTab) {
-      setActiveTab(requestedTab);
+    if (!requestedTab) return;
+    if (requestedTab === 'prev_answers' && subject?.semester_type !== 'previous') {
+      return;
     }
-  }, [requestedTab]);
+    setActiveTab(requestedTab);
+  }, [requestedTab, subject?.semester_type]);
 
   const notesMaterials = useMemo(
     () => materials.filter((item) => item.category === 'notes'),
@@ -102,8 +106,11 @@ export function SubjectPage() {
           Home
         </Link>
         <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <Link to="/library" className="hover:text-text-primary">
-          Browse Library
+        <Link
+          to={subject?.semester_type === 'previous' ? '/library?tab=previous' : '/library'}
+          className="hover:text-text-primary"
+        >
+          {subject?.semester_type === 'previous' ? 'Previous Semester Answers' : 'Browse Library'}
         </Link>
         <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="font-medium text-text-primary">
@@ -149,6 +156,7 @@ export function SubjectPage() {
               notesCount={notesMaterials.length}
               answersCount={answersMaterials.length}
               prevAnswersCount={prevAnswersMaterials.length}
+              showPrevAnswers={subject.semester_type === 'previous'}
             />
             <p className="text-xs text-text-muted">
               Showing {displayedMaterials.length}{' '}

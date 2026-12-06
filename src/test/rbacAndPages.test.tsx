@@ -89,24 +89,31 @@ describe('Role-based access control & Student Portal pages', () => {
     expect(screen.getByText(/How to Use jappdf/i)).toBeInTheDocument();
   });
 
-  it('renders Notes, Exam Answers, and Previous Sem Answers category tabs with counts', () => {
-    render(
-      <CategoryTabs
-        active="notes"
-        onChange={vi.fn()}
-        notesCount={3}
-        answersCount={2}
-        prevAnswersCount={4}
-      />
+  it('renders only Notes and Exam Answers tabs by default, and Previous Sem Answers when enabled', () => {
+    const view1 = render(
+      <CategoryTabs active="notes" onChange={vi.fn()} notesCount={3} answersCount={2} />
     );
     expect(screen.getByRole('tab', { name: /Notes \(3\)/i })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: /Exam Answers \(2\)/i })).toHaveAttribute(
       'aria-selected',
       'false'
     );
+    expect(screen.queryByRole('tab', { name: /Previous Sem Answers/i })).not.toBeInTheDocument();
+    view1.unmount();
+
+    render(
+      <CategoryTabs
+        active="prev_answers"
+        onChange={vi.fn()}
+        notesCount={3}
+        answersCount={2}
+        prevAnswersCount={4}
+        showPrevAnswers
+      />
+    );
     expect(screen.getByRole('tab', { name: /Previous Sem Answers \(4\)/i })).toHaveAttribute(
       'aria-selected',
-      'false'
+      'true'
     );
   });
 });

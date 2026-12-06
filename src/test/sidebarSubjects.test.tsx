@@ -109,9 +109,11 @@ describe('Sidebar Single Subjects Dropdown', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPublicLibrary.fetchActiveSubjects.mockResolvedValue(SUBJECTS);
-    mockPublicLibrary.fetchSubjectWithMaterials.mockResolvedValue({
-      subject: SUBJECTS[0],
-      materials: IOT_MATERIALS,
+    mockPublicLibrary.fetchSubjectWithMaterials.mockImplementation(async (slug: string) => {
+      if (slug === 'cloud-data-analytics') {
+        return { subject: SUBJECTS[1], materials: [IOT_MATERIALS[2]] };
+      }
+      return { subject: SUBJECTS[0], materials: IOT_MATERIALS };
     });
     mockPublicLibrary.fetchPreviousSemesterMaterials.mockResolvedValue([IOT_MATERIALS[2]]);
   });
@@ -163,7 +165,7 @@ describe('Sidebar Single Subjects Dropdown', () => {
     expect(screen.queryByRole('link', { name: /IoT Programming/i })).not.toBeInTheDocument();
   });
 
-  it('honors ?tab=answers and ?tab=prev_answers query params on SubjectPage', async () => {
+  it('hides Previous Sem Answers tab on ongoing subjects and shows it on previous semester subjects', async () => {
     const view1 = render(
       <MemoryRouter initialEntries={['/library/iot-programming?tab=answers']}>
         <Routes>
@@ -173,12 +175,12 @@ describe('Sidebar Single Subjects Dropdown', () => {
     );
 
     expect(await screen.findByText('End Sem Solutions 2025')).toBeInTheDocument();
-    expect(screen.queryByText('MQTT Protocol Notes')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Previous Sem Answers/i })).not.toBeInTheDocument();
     expect(screen.queryByText('Spring 2024 End Sem Answers')).not.toBeInTheDocument();
     view1.unmount();
 
     render(
-      <MemoryRouter initialEntries={['/library/iot-programming?tab=prev_answers']}>
+      <MemoryRouter initialEntries={['/library/cloud-data-analytics?tab=prev_answers']}>
         <Routes>
           <Route path="/library/:slug" element={<SubjectPage />} />
         </Routes>
@@ -186,7 +188,7 @@ describe('Sidebar Single Subjects Dropdown', () => {
     );
 
     expect(await screen.findByText('Spring 2024 End Sem Answers')).toBeInTheDocument();
-    expect(screen.queryByText('End Sem Solutions 2025')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Previous Sem Answers/i })).toBeInTheDocument();
   });
 
   it('expands Browse Library dropdown in sidebar and splits Ongoing vs Previous Semester Answers on LibraryPage', async () => {

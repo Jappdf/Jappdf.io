@@ -43,12 +43,9 @@ export function SidebarNavGroup({
   const children = item.children ?? [];
   const Icon = item.icon;
   const hasActiveChild = children.some((child) => isChildActive(child.to, pathname, search));
-  const [open, setOpen] = useState(
-    () => hasActiveChild || pathname.startsWith(`${item.to}/`)
-  );
+  const [open, setOpen] = useState(() => hasActiveChild);
 
-  const isTriggerActive =
-    !open && (hasActiveChild || pathname === item.to || pathname.startsWith(`${item.to}/`));
+  const isTriggerActive = !open && hasActiveChild;
 
   return (
     <div>
