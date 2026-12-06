@@ -131,8 +131,13 @@ describe('Sidebar Single Subjects Dropdown', () => {
       </MemoryRouter>
     );
 
+    const ongoingLabels = await screen.findAllByText('Ongoing Semester');
     const subjectsButtons = await screen.findAllByRole('button', { name: /Subjects/i });
     const toolsLabels = screen.getAllByText('Tools');
+    expect(
+      ongoingLabels[0].compareDocumentPosition(subjectsButtons[0]) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(
       subjectsButtons[0].compareDocumentPosition(toolsLabels[0]) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -142,15 +147,14 @@ describe('Sidebar Single Subjects Dropdown', () => {
     expect(screen.queryByRole('link', { name: /IoT Programming/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Cloud Data Analytics/i })).not.toBeInTheDocument();
 
-    // Expand Subjects dropdown -> displays subjects inside guide rail + All 2 link
+    // Expand Subjects dropdown -> displays ongoing subjects inside guide rail + All 1 link
     fireEvent.click(subjectsButtons[0]);
 
     expect(subjectsButtons[0]).toHaveAttribute('aria-expanded', 'true');
     const iotLinks = await screen.findAllByRole('link', { name: /IoT Programming/i });
     expect(iotLinks[0]).toHaveAttribute('href', '/library/iot-programming');
-    const cloudLinks = screen.getAllByRole('link', { name: /Cloud Data Analytics/i });
-    expect(cloudLinks[0]).toHaveAttribute('href', '/library/cloud-data-analytics');
-    const allLinks = screen.getAllByRole('link', { name: /All 2/i });
+    expect(screen.queryByRole('link', { name: /Cloud Data Analytics/i })).not.toBeInTheDocument();
+    const allLinks = screen.getAllByRole('link', { name: /All 1/i });
     expect(allLinks[0]).toHaveAttribute('href', '/library');
 
     // Click again to collapse

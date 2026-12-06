@@ -81,6 +81,11 @@ export function StudentLayout() {
     };
   }, []);
 
+  const ongoingSubjects = useMemo(
+    () => subjects.filter((s) => (s.semester_type ?? 'ongoing') === 'ongoing'),
+    [subjects]
+  );
+
   // Ctrl+K / Cmd+K quick search shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -97,7 +102,7 @@ export function StudentLayout() {
     if (collapsed) {
       return (
         <div className="space-y-3 border-t border-border-neutral pt-3">
-          {subjects.length > 0 && (
+          {ongoingSubjects.length > 0 && (
             <div className="space-y-1">
               <NavLink
                 to="/library"
@@ -116,7 +121,7 @@ export function StudentLayout() {
                   role="tooltip"
                   className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-md border border-border-neutral bg-bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary opacity-0 shadow-elevated transition-opacity group-hover:opacity-100"
                 >
-                  Subjects ({subjects.length})
+                  Ongoing Semester Subjects ({ongoingSubjects.length})
                 </span>
               </NavLink>
             </div>
@@ -124,7 +129,7 @@ export function StudentLayout() {
 
           <div
             className={`space-y-1 ${
-              subjects.length > 0 ? 'border-t border-border-neutral pt-3' : ''
+              ongoingSubjects.length > 0 ? 'border-t border-border-neutral pt-3' : ''
             }`}
           >
             {TOOLS_CATALOG.map((tool) => {
@@ -160,10 +165,15 @@ export function StudentLayout() {
 
     return (
       <div className="space-y-3">
-        {subjects.length > 0 && (
-          <div className="border-t border-border-neutral pt-3">
+        {ongoingSubjects.length > 0 && (
+          <div className="space-y-1.5 border-t border-border-neutral pt-3">
+            <div className="flex items-center justify-between px-3">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                Ongoing Semester
+              </span>
+            </div>
             <SidebarSubjectDropdown
-              subjects={subjects}
+              subjects={ongoingSubjects}
               isSubjectRoute={pathname.startsWith('/library/')}
               isExpanded={subjectsExpanded}
               onToggle={() => setSubjectsExpanded((prev) => !prev)}
