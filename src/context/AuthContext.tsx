@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -37,9 +38,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<AuthenticatedAdmin | null>(null);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [authError, setAuthError] = useState<string | null>(null);
+  const verifiedUserIdRef = useRef<string | null>(null);
 
   const loadAdminRecord = useCallback(async (currentSession: Session | null) => {
     if (!supabase || !currentSession?.user) {
+      verifiedUserIdRef.current = null;
       setAdmin(null);
       setAuthError(null);
       setLoading(false);
@@ -62,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
 
       if (roleError) {
+        verifiedUserIdRef.current = null;
         setAdmin(null);
         setAuthError(roleError.message);
         setLoading(false);
@@ -69,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (!roleRow) {
+        verifiedUserIdRef.current = null;
         setAdmin(null);
         setAuthError('This account does not have administrator permissions.');
         setLoading(false);
@@ -76,12 +81,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (!roleRow.is_active) {
+        verifiedUserIdRef.current = null;
         setAdmin(null);
         setAuthError('Your administrator account has been deactivated. Contact the owner.');
         setLoading(false);
         return;
       }
 
+      verifiedUserIdRef.current = user.id;
       setAdmin({
         userId: user.id,
         email: user.email ?? '',
@@ -91,8 +98,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       setAuthError(null);
     } catch (err) {
-      setAdmin(null);
-      setAuthError(err instanceof Error ? err.message : 'Failed to verify administrator access.');
+      // Preserve verified session on transient mobile network hiccups during background refresh
+      if (verifiedUserIdRef.current !== user.id) {
+        setAdmin(null);
+        setAuthError(err instanceof Error ? err.message : 'Failed to verify administrator access.');
+      }
     } finally {
       setLoading(false);
     }
@@ -119,11 +129,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
-      setLoading(true);
-      loadAdminRecord(nextSession);
+
+      if (!nextSession?.user) {
+        verifiedUserIdRef.current = null;
+        setAdmin(null);
+        setAuthError(null);
+        setLoading(false);
+        return;
+      }
+
+      // Avoid setting loading=true on tab visibility/file-picker resume for the same active admin,
+      // which would unmount active admin pages (e.g. UploadPage) and wipe selected files/forms.
+      const isSameVerifiedUser = verifiedUserIdRef.current === nextSession.user.id;
+      if (!isSameVerifiedUser) {
+        setLoading(true);
+      }
+
+      if (!isSameVerifiedUser || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        loadAdminRecord(nextSession);
+      }
     });
 
     return () => {
@@ -153,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabase) {
       await supabase.auth.signOut();
     }
+    verifiedUserIdRef.current = null;
     setSession(null);
     setAdmin(null);
     setAuthError(null);

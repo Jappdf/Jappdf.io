@@ -64,7 +64,7 @@ export function AdminLayout() {
     );
   }
 
-  if (loading) {
+  if (loading && !admin) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg-page p-6">
         <div className="w-full max-w-sm">
