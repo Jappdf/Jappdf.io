@@ -1,5 +1,5 @@
 import { getSupabaseClient, invokeEdgeFunction } from '../lib/supabase';
-import { validatePdfFile } from '../lib/format';
+import { readAndPreparePdfFile } from '../lib/format';
 import type {
   ActivityLog,
   AdminDirectoryEntry,
@@ -366,19 +366,20 @@ export async function uploadMaterialWithPdf(params: {
   existingMaterialId?: string;
   onProgress?: (percent: number) => void;
 }): Promise<MaterialWithSubject> {
-  const validation = await validatePdfFile(params.file);
-  if (!validation.valid) {
-    throw new Error(validation.error || 'Invalid PDF file.');
+  const prepared = await readAndPreparePdfFile(params.file);
+  if (!prepared.valid || !prepared.file) {
+    throw new Error(prepared.error || 'Invalid PDF file.');
   }
 
   const client = getSupabaseClient();
   const storagePath = buildUniqueStoragePath(params.subjectId);
+  const uploadBuffer = await prepared.file.arrayBuffer();
 
   params.onProgress?.(15);
 
   const { error: uploadError } = await client.storage
     .from(PRIVATE_BUCKET)
-    .upload(storagePath, params.file, {
+    .upload(storagePath, uploadBuffer, {
       contentType: 'application/pdf',
       upsert: false,
       cacheControl: '3600',
@@ -390,9 +391,7 @@ export async function uploadMaterialWithPdf(params: {
 
   params.onProgress?.(60);
 
-  const originalFilename = params.file.name?.trim().toLowerCase().endsWith('.pdf')
-    ? params.file.name.trim()
-    : `${params.file.name?.trim() || 'document'}.pdf`;
+  const originalFilename = prepared.file.name;
 
   // Verify and persist via Edge Function (checks server-side PDF magic header & storage presence)
   try {
@@ -435,19 +434,20 @@ export async function replaceMaterialPdf(params: {
   file: File;
   onProgress?: (percent: number) => void;
 }): Promise<MaterialWithSubject> {
-  const validation = await validatePdfFile(params.file);
-  if (!validation.valid) {
-    throw new Error(validation.error || 'Invalid PDF file.');
+  const prepared = await readAndPreparePdfFile(params.file);
+  if (!prepared.valid || !prepared.file) {
+    throw new Error(prepared.error || 'Invalid PDF file.');
   }
 
   const client = getSupabaseClient();
   const newPath = buildUniqueStoragePath(params.subjectId);
+  const uploadBuffer = await prepared.file.arrayBuffer();
 
   params.onProgress?.(20);
 
   const { error: uploadError } = await client.storage
     .from(PRIVATE_BUCKET)
-    .upload(newPath, params.file, {
+    .upload(newPath, uploadBuffer, {
       contentType: 'application/pdf',
       upsert: false,
       cacheControl: '3600',
@@ -459,9 +459,7 @@ export async function replaceMaterialPdf(params: {
 
   params.onProgress?.(65);
 
-  const originalFilename = params.file.name?.trim().toLowerCase().endsWith('.pdf')
-    ? params.file.name.trim()
-    : `${params.file.name?.trim() || 'document'}.pdf`;
+  const originalFilename = prepared.file.name;
 
   try {
     const data = await invokeEdgeFunction<{ material?: Record<string, unknown> }>(

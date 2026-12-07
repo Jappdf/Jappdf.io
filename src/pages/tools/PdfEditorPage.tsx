@@ -14,7 +14,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { formatBytes, validatePdfFile } from '../../lib/format';
+import { formatBytes, readAndPreparePdfFile } from '../../lib/format';
 import {
   getPdfPageThumbnails,
   saveEditedPdfPages,
@@ -53,15 +53,15 @@ export function PdfEditorPage() {
       return;
     }
 
-    const check = await validatePdfFile(file);
-    if (!check.valid) {
+    const check = await readAndPreparePdfFile(file);
+    if (!check.valid || !check.file) {
       setError(check.error ?? 'Invalid PDF file.');
       setSelectedFile(null);
       if (inputRef.current) inputRef.current.value = '';
       return;
     }
 
-    setSelectedFile(file);
+    setSelectedFile(check.file);
     setOutputName(file.name.replace(/\.pdf$/i, '-edited'));
     setLoadingPages(true);
 

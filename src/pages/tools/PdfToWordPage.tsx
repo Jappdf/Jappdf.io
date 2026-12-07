@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { formatBytes, validatePdfFile } from '../../lib/format';
+import { formatBytes, readAndPreparePdfFile } from '../../lib/format';
 import {
   convertPdfToWord,
   triggerDocxDownload,
@@ -37,16 +37,16 @@ export function PdfToWordPage() {
       return;
     }
 
-    const check = await validatePdfFile(file);
-    if (!check.valid) {
+    const check = await readAndPreparePdfFile(file);
+    if (!check.valid || !check.file) {
       setError(check.error ?? 'Invalid PDF file.');
       setSelectedFile(null);
       if (inputRef.current) inputRef.current.value = '';
       return;
     }
 
-    setSelectedFile(file);
-    setOutputName(file.name.replace(/\.pdf$/i, ''));
+    setSelectedFile(check.file);
+    setOutputName(check.file.name.replace(/\.pdf$/i, ''));
   };
 
   const handleChange = async (e: ChangeEvent<HTMLInputElement>) => {

@@ -104,11 +104,13 @@ const ACCEPTED_PDF_MIME_TYPES = new Set([
   'application/force-download',
 ]);
 
-/**
- * Validates extension, MIME type, size, and PDF magic header (%PDF-).
- * Tolerates mobile document pickers that supply generic binary MIME types or extensionless names.
- */
-export async function validatePdfFile(file: File): Promise<PdfValidationResult> {
+export interface PreparedPdfResult {
+  valid: boolean;
+  file?: File;
+  error?: string;
+}
+
+function validatePdfMetadata(file: File): PdfValidationResult {
   const lowerName = file.name.trim().toLowerCase();
   const lastDot = lowerName.lastIndexOf('.');
   const hasExtension = lastDot !== -1 && lastDot < lowerName.length - 1;
@@ -132,11 +134,55 @@ export async function validatePdfFile(file: File): Promise<PdfValidationResult> 
     };
   }
 
+  return { valid: true };
+}
+
+/**
+ * Finds the start index of `%PDF-` allowing only an optional UTF-8 BOM or leading ASCII whitespace.
+ */
+function findPdfHeaderOffset(bytes: Uint8Array): number {
+  let i = 0;
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    i = 3;
+  }
+  const limit = Math.min(bytes.length - 5, 64);
+  while (i <= limit) {
+    if (
+      bytes[i] === 0x25 && // %
+      bytes[i + 1] === 0x50 && // P
+      bytes[i + 2] === 0x44 && // D
+      bytes[i + 3] === 0x46 && // F
+      bytes[i + 4] === 0x2d // -
+    ) {
+      return i;
+    }
+    const b = bytes[i];
+    if (b !== 0x20 && b !== 0x09 && b !== 0x0a && b !== 0x0d) {
+      return -1;
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+function normalizePdfFilename(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return 'document.pdf';
+  return trimmed.toLowerCase().endsWith('.pdf') ? trimmed : `${trimmed}.pdf`;
+}
+
+/**
+ * Validates extension, MIME type, size, and PDF magic header (%PDF-).
+ * Tolerates mobile document pickers that supply generic binary MIME types or extensionless names.
+ */
+export async function validatePdfFile(file: File): Promise<PdfValidationResult> {
+  const metaCheck = validatePdfMetadata(file);
+  if (!metaCheck.valid) return metaCheck;
+
   try {
-    const headerBuffer = await file.slice(0, 5).arrayBuffer();
+    const headerBuffer = await file.slice(0, 64).arrayBuffer();
     const headerBytes = new Uint8Array(headerBuffer);
-    const header = String.fromCharCode(...headerBytes);
-    if (header !== '%PDF-') {
+    if (findPdfHeaderOffset(headerBytes) === -1) {
       return {
         valid: false,
         error: 'The file is not a valid PDF document (missing %PDF- signature).',
@@ -151,4 +197,47 @@ export async function validatePdfFile(file: File): Promise<PdfValidationResult> 
   }
 
   return { valid: true };
+}
+
+/**
+ * Reads a selected PDF completely into memory and wraps it in a clean `File` with
+ * `type: 'application/pdf'` so Android `content://` handles and `octet-stream` MIME types
+ * upload reliably to Supabase Storage and local PDF tools.
+ */
+export async function readAndPreparePdfFile(file: File): Promise<PreparedPdfResult> {
+  const metaCheck = validatePdfMetadata(file);
+  if (!metaCheck.valid) return metaCheck;
+
+  try {
+    const rawBuffer = await file.arrayBuffer();
+    if (rawBuffer.byteLength <= 0) {
+      return {
+        valid: false,
+        error:
+          'Unable to read file contents from device storage. Save the PDF locally on your phone and try again.',
+      };
+    }
+
+    const bytes = new Uint8Array(rawBuffer);
+    const offset = findPdfHeaderOffset(bytes);
+    if (offset === -1) {
+      return {
+        valid: false,
+        error: 'The file is not a valid PDF document (missing %PDF- signature).',
+      };
+    }
+
+    const cleanBytes = offset > 0 ? bytes.slice(offset) : bytes;
+    const safeFile = new File([cleanBytes], normalizePdfFilename(file.name), {
+      type: 'application/pdf',
+    });
+
+    return { valid: true, file: safeFile };
+  } catch {
+    return {
+      valid: false,
+      error:
+        'Unable to read the selected PDF file. If it is in Google Drive or cloud storage, download it to your phone first.',
+    };
+  }
 }

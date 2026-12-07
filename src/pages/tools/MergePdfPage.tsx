@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { formatBytes, validatePdfFile } from '../../lib/format';
+import { formatBytes, readAndPreparePdfFile } from '../../lib/format';
 import { mergePdfFiles, triggerBlobDownload, type PdfToolResult } from '../../lib/pdfTools';
 
 interface QueuedPdf {
@@ -39,14 +39,14 @@ export function MergePdfPage() {
     const added: QueuedPdf[] = [];
 
     for (const file of list) {
-      const check = await validatePdfFile(file);
-      if (!check.valid) {
+      const check = await readAndPreparePdfFile(file);
+      if (!check.valid || !check.file) {
         setError(check.error ?? 'Invalid PDF file.');
         return;
       }
       added.push({
-        id: `${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        file,
+        id: `${check.file.name}-${check.file.size}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        file: check.file,
       });
     }
 

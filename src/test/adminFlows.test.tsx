@@ -278,7 +278,7 @@ describe('Complete Admin, Onboarding, and Student Flow Coverage', () => {
       type: 'application/octet-stream',
     });
     fireEvent.change(fallbackInput, { target: { files: [mobileFile] } });
-    expect(await screen.findByText('drive_notes')).toBeInTheDocument();
+    expect(await screen.findByText('drive_notes.pdf')).toBeInTheDocument();
 
     // Preview before publishing
     fireEvent.change(screen.getByLabelText('Material title'), {

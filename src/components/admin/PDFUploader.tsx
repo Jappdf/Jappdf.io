@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { FileCheck2, FileText, Upload, X } from 'lucide-react';
-import { formatBytes, MAX_PDF_SIZE_BYTES, validatePdfFile } from '../../lib/format';
+import { FileCheck2, FileText, FolderOpen, Loader2, Upload, X } from 'lucide-react';
+import { formatBytes, MAX_PDF_SIZE_BYTES, readAndPreparePdfFile } from '../../lib/format';
 
 interface PDFUploaderProps {
   selectedFile: File | null;
@@ -22,6 +22,7 @@ export function PDFUploader({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const fallbackInputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const resetInputs = () => {
@@ -35,26 +36,33 @@ export function PDFUploader({
       onFileSelect(null);
       return;
     }
-    const result = await validatePdfFile(file);
-    if (!result.valid) {
-      setValidationError(result.error ?? 'Invalid PDF file.');
-      onFileSelect(null);
-      resetInputs();
-      return;
+
+    setPreparing(true);
+    try {
+      const result = await readAndPreparePdfFile(file);
+      if (!result.valid || !result.file) {
+        setValidationError(result.error ?? 'Invalid PDF file.');
+        onFileSelect(null);
+        resetInputs();
+        return;
+      }
+      onFileSelect(result.file);
+    } finally {
+      setPreparing(false);
     }
-    onFileSelect(file);
   };
 
   const handleInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
-    e.target.value = '';
+    const input = e.currentTarget;
+    const file = input.files?.[0] ?? null;
     await processFile(file);
+    input.value = '';
   };
 
   const handleDrop = async (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
-    if (disabled) return;
+    if (disabled || preparing) return;
     const file = e.dataTransfer.files?.[0] ?? null;
     await processFile(file);
   };
@@ -65,6 +73,8 @@ export function PDFUploader({
     resetInputs();
   };
 
+  const isBusy = disabled || preparing;
+
   return (
     <div className="space-y-2.5">
       <label htmlFor={primaryInputId} className="block text-sm font-medium text-text-primary">
@@ -72,11 +82,11 @@ export function PDFUploader({
       </label>
 
       {!selectedFile ? (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div
             onDragOver={(e) => {
               e.preventDefault();
-              if (!disabled) setDragging(true);
+              if (!isBusy) setDragging(true);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
@@ -84,7 +94,7 @@ export function PDFUploader({
               dragging
                 ? 'border-accent bg-accent-soft/50'
                 : 'border-border-strong bg-bg-page hover:border-accent/60'
-            } ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+            } ${isBusy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
           >
             {/* Full-surface transparent input ensures direct native tap handling on iOS/Android */}
             <input
@@ -93,14 +103,20 @@ export function PDFUploader({
               type="file"
               accept="application/pdf,.pdf,application/x-pdf"
               onChange={handleInputChange}
-              disabled={disabled}
+              disabled={isBusy}
               className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             />
             <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-accent shadow-subtle">
-              <Upload className="h-5 w-5" aria-hidden="true" />
+              {preparing ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Upload className="h-5 w-5" aria-hidden="true" />
+              )}
             </div>
             <p className="text-sm font-medium text-text-primary">
-              Tap or click to select a PDF (or drag and drop)
+              {preparing
+                ? 'Reading PDF from your device...'
+                : 'Tap or click to select a PDF (or drag and drop)'}
             </p>
             <p className="mt-1 text-xs text-text-muted">
               Valid .pdf documents only, up to {formatBytes(MAX_PDF_SIZE_BYTES)}
@@ -110,17 +126,18 @@ export function PDFUploader({
           <div className="flex justify-center">
             <label
               htmlFor={fallbackInputId}
-              className={`inline-flex min-h-[34px] items-center rounded-lg px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent-soft ${
-                disabled ? 'pointer-events-none opacity-50' : 'cursor-pointer'
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-border-neutral bg-bg-page px-3.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-bg-subtle hover:text-text-primary ${
+                isBusy ? 'pointer-events-none opacity-50' : 'cursor-pointer'
               }`}
             >
-              <span>PDF greyed out on mobile? Browse all files</span>
+              <FolderOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span>PDF greyed out on phone? Browse all files</span>
               <input
                 id={fallbackInputId}
                 ref={fallbackInputRef}
                 type="file"
                 onChange={handleInputChange}
-                disabled={disabled}
+                disabled={isBusy}
                 className="sr-only"
               />
             </label>
@@ -143,7 +160,7 @@ export function PDFUploader({
             </div>
           </div>
 
-          {!disabled && (
+          {!isBusy && (
             <button
               type="button"
               onClick={handleClear}

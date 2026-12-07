@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAX_PDF_SIZE_BYTES, slugify, validatePdfFile } from '../lib/format';
+import { MAX_PDF_SIZE_BYTES, readAndPreparePdfFile, slugify, validatePdfFile } from '../lib/format';
 
 function collectFiles(dir: string): string[] {
   const results: string[] = [];
@@ -92,6 +92,20 @@ describe('Security Verification', () => {
       type: 'text/plain',
     });
     expect((await validatePdfFile(wrongMime)).valid).toBe(false);
+
+    // Prepare mobile file clones into clean memory-backed application/pdf File & trims leading BOM
+    const bomPdfBytes = new Uint8Array([
+      0xef, 0xbb, 0xbf, 0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37,
+    ]);
+    const mobileBomFile = new File([bomPdfBytes], 'whatsapp_doc', {
+      type: 'application/octet-stream',
+    });
+    const prepared = await readAndPreparePdfFile(mobileBomFile);
+    expect(prepared.valid).toBe(true);
+    expect(prepared.file?.name).toBe('whatsapp_doc.pdf');
+    expect(prepared.file?.type).toBe('application/pdf');
+    const preparedHeader = new Uint8Array(await prepared.file!.slice(0, 5).arrayBuffer());
+    expect(String.fromCharCode(...preparedHeader)).toBe('%PDF-');
   });
 
   it('generates clean URL-safe slugs', () => {
