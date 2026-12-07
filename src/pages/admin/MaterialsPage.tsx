@@ -526,7 +526,7 @@ export function MaterialsPage() {
           />
           <form
             onSubmit={handleConfirmReplace}
-            className="relative z-10 w-full max-w-lg space-y-4 rounded-2xl border border-border-neutral bg-bg-surface p-6 shadow-elevated"
+            className="relative z-10 max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-border-neutral bg-bg-surface p-6 shadow-elevated"
           >
             <h2 className="font-serif-heading text-xl font-semibold">
               {replaceTarget.file_path ? 'Replace PDF File' : 'Upload PDF to Draft'}

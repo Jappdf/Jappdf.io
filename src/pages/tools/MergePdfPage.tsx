@@ -133,8 +133,7 @@ export function MergePdfPage() {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        onClick={() => inputRef.current?.click()}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-9 text-center transition-colors ${
+        className={`relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-9 text-center transition-colors ${
           dragging
             ? 'border-accent bg-accent-soft/50'
             : 'border-border-strong bg-bg-surface hover:border-accent/60'
@@ -143,10 +142,10 @@ export function MergePdfPage() {
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,application/pdf"
+          accept="application/pdf,.pdf,application/x-pdf"
           multiple
           onChange={handleFileChange}
-          className="sr-only"
+          className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
         />
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/12 text-rose-700 dark:text-rose-300">
           <Files className="h-5 w-5" aria-hidden="true" />

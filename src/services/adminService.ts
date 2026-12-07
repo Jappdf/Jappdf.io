@@ -390,6 +390,10 @@ export async function uploadMaterialWithPdf(params: {
 
   params.onProgress?.(60);
 
+  const originalFilename = params.file.name?.trim().toLowerCase().endsWith('.pdf')
+    ? params.file.name.trim()
+    : `${params.file.name?.trim() || 'document'}.pdf`;
+
   // Verify and persist via Edge Function (checks server-side PDF magic header & storage presence)
   try {
     const data = await invokeEdgeFunction<{ material?: Record<string, unknown> }>(
@@ -401,7 +405,7 @@ export async function uploadMaterialWithPdf(params: {
         subjectId: params.subjectId,
         category: params.category,
         filePath: storagePath,
-        originalFilename: params.file.name,
+        originalFilename,
         fileSize: params.file.size,
         mimeType: 'application/pdf',
         publishImmediately: params.publishImmediately,
@@ -455,6 +459,10 @@ export async function replaceMaterialPdf(params: {
 
   params.onProgress?.(65);
 
+  const originalFilename = params.file.name?.trim().toLowerCase().endsWith('.pdf')
+    ? params.file.name.trim()
+    : `${params.file.name?.trim() || 'document'}.pdf`;
+
   try {
     const data = await invokeEdgeFunction<{ material?: Record<string, unknown> }>(
       'admin-materials',
@@ -462,7 +470,7 @@ export async function replaceMaterialPdf(params: {
         operation: 'replace_pdf',
         materialId: params.materialId,
         filePath: newPath,
-        originalFilename: params.file.name,
+        originalFilename,
         fileSize: params.file.size,
         mimeType: 'application/pdf',
       },

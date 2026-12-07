@@ -56,7 +56,9 @@ export function PdfCompressorPage() {
   };
 
   const handleChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    await handleFilePick(e.target.files?.[0] ?? null);
+    const file = e.target.files?.[0] ?? null;
+    e.target.value = '';
+    await handleFilePick(file);
   };
 
   const handleDrop = async (e: DragEvent<HTMLDivElement>) => {
@@ -127,8 +129,7 @@ export function PdfCompressorPage() {
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
-          onClick={() => inputRef.current?.click()}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
             dragging
               ? 'border-accent bg-accent-soft/50'
               : 'border-border-strong bg-bg-surface hover:border-accent/60'
@@ -137,9 +138,9 @@ export function PdfCompressorPage() {
           <input
             ref={inputRef}
             type="file"
-            accept=".pdf,application/pdf"
+            accept="application/pdf,.pdf,application/x-pdf"
             onChange={handleChange}
-            className="sr-only"
+            className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
           />
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-ice-text/20 bg-ice-soft text-ice-text">
             <FileDown className="h-6 w-6" aria-hidden="true" />

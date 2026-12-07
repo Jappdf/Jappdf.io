@@ -89,16 +89,35 @@ export interface PdfValidationResult {
   error?: string;
 }
 
+const ACCEPTED_PDF_MIME_TYPES = new Set([
+  'application/pdf',
+  'application/x-pdf',
+  'application/acrobat',
+  'applications/vnd.pdf',
+  'text/pdf',
+  'text/x-pdf',
+  // Mobile Android/iOS document providers (Drive, WhatsApp, Files) often report generic binary types
+  'application/octet-stream',
+  'binary/octet-stream',
+  'application/binary',
+  'application/x-download',
+  'application/force-download',
+]);
+
 /**
- * Validates file extension, MIME type, size, and PDF magic header (%PDF-).
+ * Validates extension, MIME type, size, and PDF magic header (%PDF-).
+ * Tolerates mobile document pickers that supply generic binary MIME types or extensionless names.
  */
 export async function validatePdfFile(file: File): Promise<PdfValidationResult> {
-  const lowerName = file.name.toLowerCase();
-  if (!lowerName.endsWith('.pdf')) {
+  const lowerName = file.name.trim().toLowerCase();
+  const lastDot = lowerName.lastIndexOf('.');
+  const hasExtension = lastDot !== -1 && lastDot < lowerName.length - 1;
+  if (hasExtension && !lowerName.endsWith('.pdf')) {
     return { valid: false, error: 'Only .pdf files are accepted.' };
   }
 
-  if (file.type && file.type !== 'application/pdf' && file.type !== 'application/x-pdf') {
+  const normalizedMime = (file.type || '').split(';')[0].trim().toLowerCase();
+  if (normalizedMime && !ACCEPTED_PDF_MIME_TYPES.has(normalizedMime)) {
     return { valid: false, error: 'Selected file does not have a valid PDF MIME type.' };
   }
 
@@ -124,7 +143,11 @@ export async function validatePdfFile(file: File): Promise<PdfValidationResult> 
       };
     }
   } catch {
-    return { valid: false, error: 'Unable to read the selected PDF file.' };
+    return {
+      valid: false,
+      error:
+        'Unable to read the selected PDF file. If it is in cloud storage, download it to your device first.',
+    };
   }
 
   return { valid: true };

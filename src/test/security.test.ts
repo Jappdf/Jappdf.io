@@ -76,6 +76,22 @@ describe('Security Verification', () => {
     Object.defineProperty(oversized, 'size', { value: MAX_PDF_SIZE_BYTES + 1 });
     const bigRes = await validatePdfFile(oversized);
     expect(bigRes.valid).toBe(false);
+
+    // Mobile Android/iOS document pickers frequently supply application/octet-stream or extensionless content names
+    const mobileOctet = new File(['%PDF-1.7\n1 0 obj\n<<>>\nendobj'], 'mobile_notes.pdf', {
+      type: 'application/octet-stream',
+    });
+    expect(await validatePdfFile(mobileOctet)).toEqual({ valid: true });
+
+    const mobileExtensionless = new File(['%PDF-1.7\n1 0 obj\n<<>>\nendobj'], '100004821', {
+      type: 'application/octet-stream',
+    });
+    expect(await validatePdfFile(mobileExtensionless)).toEqual({ valid: true });
+
+    const wrongMime = new File(['%PDF-1.7\n1 0 obj\n<<>>\nendobj'], 'notes.pdf', {
+      type: 'text/plain',
+    });
+    expect((await validatePdfFile(wrongMime)).valid).toBe(false);
   });
 
   it('generates clean URL-safe slugs', () => {

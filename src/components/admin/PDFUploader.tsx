@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { FileCheck2, FileText, Upload, X } from 'lucide-react';
 import { formatBytes, MAX_PDF_SIZE_BYTES, validatePdfFile } from '../../lib/format';
 
@@ -17,9 +17,17 @@ export function PDFUploader({
   progress = null,
   label = 'PDF Document',
 }: PDFUploaderProps) {
+  const primaryInputId = useId();
+  const fallbackInputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const fallbackInputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  const resetInputs = () => {
+    if (inputRef.current) inputRef.current.value = '';
+    if (fallbackInputRef.current) fallbackInputRef.current.value = '';
+  };
 
   const processFile = async (file: File | null) => {
     setValidationError(null);
@@ -31,7 +39,7 @@ export function PDFUploader({
     if (!result.valid) {
       setValidationError(result.error ?? 'Invalid PDF file.');
       onFileSelect(null);
-      if (inputRef.current) inputRef.current.value = '';
+      resetInputs();
       return;
     }
     onFileSelect(file);
@@ -39,6 +47,7 @@ export function PDFUploader({
 
   const handleInputChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
+    e.target.value = '';
     await processFile(file);
   };
 
@@ -53,47 +62,69 @@ export function PDFUploader({
   const handleClear = () => {
     setValidationError(null);
     onFileSelect(null);
-    if (inputRef.current) inputRef.current.value = '';
+    resetInputs();
   };
 
   return (
     <div className="space-y-2.5">
-      <label className="block text-sm font-medium text-text-primary">{label}</label>
+      <label htmlFor={primaryInputId} className="block text-sm font-medium text-text-primary">
+        {label}
+      </label>
 
       {!selectedFile ? (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            if (!disabled) setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-          className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
-            dragging
-              ? 'border-accent bg-accent-soft/50'
-              : 'border-border-strong bg-bg-page hover:border-accent/60'
-          } ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
-          onClick={() => {
-            if (!disabled) inputRef.current?.click();
-          }}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".pdf,application/pdf"
-            onChange={handleInputChange}
-            disabled={disabled}
-            className="sr-only"
-          />
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-accent shadow-subtle">
-            <Upload className="h-5 w-5" aria-hidden="true" />
+        <div className="space-y-2">
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!disabled) setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            className={`relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
+              dragging
+                ? 'border-accent bg-accent-soft/50'
+                : 'border-border-strong bg-bg-page hover:border-accent/60'
+            } ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+          >
+            {/* Full-surface transparent input ensures direct native tap handling on iOS/Android */}
+            <input
+              id={primaryInputId}
+              ref={inputRef}
+              type="file"
+              accept="application/pdf,.pdf,application/x-pdf"
+              onChange={handleInputChange}
+              disabled={disabled}
+              className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            />
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-bg-surface text-accent shadow-subtle">
+              <Upload className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="text-sm font-medium text-text-primary">
+              Tap or click to select a PDF (or drag and drop)
+            </p>
+            <p className="mt-1 text-xs text-text-muted">
+              Valid .pdf documents only, up to {formatBytes(MAX_PDF_SIZE_BYTES)}
+            </p>
           </div>
-          <p className="text-sm font-medium text-text-primary">
-            Click to select a PDF or drag and drop here
-          </p>
-          <p className="mt-1 text-xs text-text-muted">
-            Valid .pdf documents only, up to {formatBytes(MAX_PDF_SIZE_BYTES)}
-          </p>
+
+          <div className="flex justify-center">
+            <label
+              htmlFor={fallbackInputId}
+              className={`inline-flex min-h-[34px] items-center rounded-lg px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent-soft ${
+                disabled ? 'pointer-events-none opacity-50' : 'cursor-pointer'
+              }`}
+            >
+              <span>PDF greyed out on mobile? Browse all files</span>
+              <input
+                id={fallbackInputId}
+                ref={fallbackInputRef}
+                type="file"
+                onChange={handleInputChange}
+                disabled={disabled}
+                className="sr-only"
+              />
+            </label>
+          </div>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/35 bg-accent-soft/40 px-4 py-3">
@@ -102,7 +133,9 @@ export function PDFUploader({
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-text-primary">{selectedFile.name}</p>
+              <p className="truncate text-sm font-medium text-text-primary">
+                {selectedFile.name || 'document.pdf'}
+              </p>
               <p className="flex items-center gap-1.5 text-xs text-text-secondary">
                 <FileText className="h-3 w-3" aria-hidden="true" />
                 <span>{formatBytes(selectedFile.size)}</span>
@@ -136,7 +169,7 @@ export function PDFUploader({
       )}
 
       {validationError && (
-        <p role="alert" className="text-xs font-medium text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-xs font-medium text-danger">
           {validationError}
         </p>
       )}

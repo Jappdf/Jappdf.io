@@ -270,6 +270,16 @@ describe('Complete Admin, Onboarding, and Student Flow Coverage', () => {
 
     expect(await screen.findByText('unit2.pdf')).toBeInTheDocument();
 
+    // Remove and test mobile fallback input ("Browse all files") with Android octet-stream PDF
+    fireEvent.click(screen.getByRole('button', { name: 'Remove selected PDF' }));
+    const fallbackInput = container.querySelectorAll('input[type="file"]')[1] as HTMLInputElement;
+    expect(fallbackInput).toBeTruthy();
+    const mobileFile = new File([pdfBytes.buffer as ArrayBuffer], 'drive_notes', {
+      type: 'application/octet-stream',
+    });
+    fireEvent.change(fallbackInput, { target: { files: [mobileFile] } });
+    expect(await screen.findByText('drive_notes')).toBeInTheDocument();
+
     // Preview before publishing
     fireEvent.change(screen.getByLabelText('Material title'), {
       target: { value: 'Unit 2 Notes' },
