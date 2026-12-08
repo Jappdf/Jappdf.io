@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /Jappdf.io/admin
+
+Sitemap: https://jappdf.github.io/Jappdf.io/sitemap.xml
